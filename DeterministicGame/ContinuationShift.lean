@@ -213,6 +213,14 @@ private theorem unshiftStrategy_apply (σ : G.Profile) (i : I) (h k : G.History)
     rfl
   exact aux l _ _ _ hl
 
+omit [Fintype I] [Fintype S] in
+/-- Pasting a strategy below a fixed observed history preserves its
+prescription on every feasible extension of that history. -/
+theorem unshiftStrategy_on_subtree (σ : G.Profile) (i : I) (h k : G.History)
+    (τ : G.Strategy i) (hk : k.initialState = h.current) :
+    (prepend_current h k) ▸ unshiftStrategy σ i h τ (prepend h k) = τ k :=
+  unshiftStrategy_apply σ i h k τ hk
+
 open scoped Classical in
 theorem historyTotal_congr_initial (Q : RelativeRows G θ) (hθ : θ < 1)
     (σ π : G.Profile) (s : S) (he : ∀ k : G.History, k.initialState = s → ∀ j, σ j k = π j k)

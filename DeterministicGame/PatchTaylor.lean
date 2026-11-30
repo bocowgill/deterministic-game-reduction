@@ -79,7 +79,8 @@ theorem patch_rank_taylor {A P I : Type*} [Fintype A] [Fintype P] [Fintype I]
     (ratio : ∀ a, |r a-1| ≤ e) (hw : ∀ c, 0 ≤ w c)
     (cuts : ∀ c a, cut c a = 0 ∨ cut c a = 1)
     (rankBound : ∀ c a, |rank c a-pRank c| ≤ C*cut c a)
-    (rankDrift : ∀ c, (1/2:ℝ)*(∑ a, p a*cut c a) ≤ pRank c-∑ a, p a*rank c a)
+    (rankDrift : ∀ c, 0 < w c →
+      (1/2:ℝ)*(∑ a, p a*cut c a) ≤ pRank c-∑ a, p a*rank c a)
     (baseEq : ∀ a, base a = ∑ c, w c*rank c a)
     (disagree : ∀ a, |g a| ≤ C * (∑ c, Real.sqrt (w c) * cut c a) * |D a|)
     (taylor : ∀ a, step a - base a ≤ (∑ i, grad i*Δ a i) + g a + L*D a^2)
@@ -101,14 +102,18 @@ theorem patch_rank_taylor {A P I : Type*} [Fintype A] [Fintype P] [Fintype I]
   have cutpos (c : P) (a : A) : 0 ≤ cut c a := by
     rcases cuts c a with h | h <;> simp [h]
   have baseCut : (3/8:ℝ)*H ≤ (∑ c, w c*pRank c) - ∑ a, q a*base a := by
-    have each (c : P) : (3/8:ℝ)*(∑ a, p a*cut c a) ≤ pRank c-∑ a, q a*rank c a := by
+    have each (c : P) (active : 0 < w c) :
+        (3/8:ℝ)*(∑ a, p a*cut c a) ≤ pRank c-∑ a, q a*rank c a := by
       have nonneg : 0 ≤ ∑ a, p a*cut c a :=
         Finset.sum_nonneg fun a _ ↦ mul_nonneg (hp a) (cutpos c a)
       exact (mul_le_mul_of_nonneg_right (by linarith only [small]) nonneg).trans
         (transported_rank_at_base p r (rank c) (cut c) (pRank c) C e hp newMass oldMass
-          ratio (rankBound c) (rankDrift c))
+          ratio (rankBound c) (rankDrift c active))
     have weighted := Finset.sum_le_sum (s := Finset.univ)
-      (fun c _ ↦ mul_le_mul_of_nonneg_left (each c) (hw c))
+      (fun c _ ↦ show w c*((3/8:ℝ)*(∑ a, p a*cut c a)) ≤ w c*(pRank c-∑ a, q a*rank c a) by
+        rcases (hw c).eq_or_lt with hz | hp
+        · simp only [← hz, zero_mul, le_refl]
+        · exact mul_le_mul_of_nonneg_left (each c hp) hp.le)
     have e₁ : (∑ c, w c*((3/8:ℝ)*(∑ a, p a*cut c a))) = (3/8:ℝ)*H := by
       dsimp only [H]
       simp only [Finset.mul_sum]

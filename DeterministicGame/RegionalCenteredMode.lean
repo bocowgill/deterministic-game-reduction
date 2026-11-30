@@ -16,12 +16,12 @@ noncomputable section
 
 variable {I S : Type} {G : Game I S} [Fintype I] [Fintype S]
 
-local instance (h : G.History) : Fintype (PublicOutcome G h) := by
+local instance regionalCenteredModeOutcomes (h : G.History) : Fintype (PublicOutcome G h) := by
   classical
   unfold PublicOutcome
   infer_instance
 
-local instance (s : S) : Fintype (G.JointAction s) := by
+local instance regionalCenteredModeActions (s : S) : Fintype (G.JointAction s) := by
   classical
   infer_instance
 

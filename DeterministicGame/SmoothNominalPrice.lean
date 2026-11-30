@@ -18,7 +18,7 @@ noncomputable section
 
 variable {I S : Type} {G : Game I S} [Fintype I] [Fintype S]
 
-local instance (s : S) : Fintype (G.JointAction s) := by
+local instance smoothNominalActions (s : S) : Fintype (G.JointAction s) := by
   classical
   infer_instance
 

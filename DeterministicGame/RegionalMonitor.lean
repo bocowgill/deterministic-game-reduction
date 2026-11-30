@@ -78,11 +78,11 @@ theorem scoreEnergy_step {A : Type*} [Fintype A] (p dx : A → ℝ) (D z : ℝ) 
 
 variable {I S : Type} [Fintype I] [Fintype S] {G : Game I S}
 
-local instance (s : S) : Fintype (G.JointAction s) := by
+local instance regionalMonitorActions (s : S) : Fintype (G.JointAction s) := by
   classical
   infer_instance
 
-local instance (h : G.History) : Fintype (PublicOutcome G h) := by
+local instance regionalMonitorOutcomes (h : G.History) : Fintype (PublicOutcome G h) := by
   classical
   unfold PublicOutcome
   infer_instance

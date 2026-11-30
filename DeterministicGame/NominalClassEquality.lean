@@ -16,7 +16,7 @@ noncomputable section
 
 variable {I S : Type} {G : Game I S} [Fintype I] [Fintype S]
 
-local instance (s : S) : Fintype (G.JointAction s) := by
+local instance nominalClassJoint (s : S) : Fintype (G.JointAction s) := by
   classical
   infer_instance
 
@@ -27,17 +27,16 @@ def classKernel (C : Finset S) (σ : G.Profile) (s t : C) : ℝ :=
 /-- Supported moves carry the common price. Any unilateral move outside
 the moving player's support sees the successor floor. The nominal Bellman
 inequality therefore makes the price subharmonic inside a closed class. -/
-theorem rightNominalPrice_class_step (M : ℝ) (m : I → S → ℝ) (C : Finset S)
+theorem rightNominalPrice_class_step_at (M : ℝ) (m : I → S → ℝ) (C : Finset S)
     (σ : G.Profile) (w : I → ℝ)
     (hw : ∀ s : C, w ∈ orthant m s.1)
-    (close : ∀ (s : C) (a : G.JointAction s.1) (t : S),
+    (s : C)
+    (close : ∀ (a : G.JointAction s.1) (t : S),
       G.jointPMF σ (Game.History.initial s.1) a ≠ 0 → t ∉ C → G.transition s.1 a t = 0)
-    (cap : ∀ (s : C) i,
-      nominalTreeCeiling G s.1 σ (fun a ↦ m i a.2) i ≤ w i)
-    (s₀ : C) :
-    (∑ t : C, classKernel C σ s₀ t = 1) ∧
-    rightNominalPrice (G := G) M m s₀.1 w ≤
-      ∑ t : C, classKernel C σ s₀ t * rightNominalPrice (G := G) M m t.1 w := by
+    (cap : ∀ i, nominalTreeCeiling G s.1 σ (fun a ↦ m i a.2) i ≤ w i) :
+    (∑ t : C, classKernel C σ s t = 1) ∧
+    rightNominalPrice (G := G) M m s.1 w ≤
+      ∑ t : C, classKernel C σ s t * rightNominalPrice (G := G) M m t.1 w := by
   classical
   let U (s : S) (z : I → ℝ) := rightNominalPrice (G := G) M m s z
   let K := classKernel C σ
@@ -49,7 +48,7 @@ theorem rightNominalPrice_class_step (M : ℝ) (m : I → S → ℝ) (C : Finset
     change (∑ a, (q a).toReal) = 1
     rw [← ENNReal.toReal_sum (fun a _ ↦ q.apply_ne_top a)]
     simpa only [tsum_fintype,ENNReal.toReal_one] using congrArg ENNReal.toReal q.tsum_coe
-  have meanEq (s : C) (V : S → ℝ) :
+  have meanEq (V : S → ℝ) :
       nominalTreeMean G s.1 σ (fun a ↦ V a.2) = ∑ t : C, K s t * V t.1 := by
     dsimp only [nominalTreeMean,K,classKernel]
     simp only [Finset.sum_mul,Finset.mul_sum,mul_assoc]
@@ -68,12 +67,12 @@ theorem rightNominalPrice_class_step (M : ℝ) (m : I → S → ℝ) (C : Finset
       exact (show (G.jointPMF σ (Game.History.initial s.1) a).toReal *
         ((G.transition s.1 a t).toReal*V t) = 0 from by
           simp only [he,zero_mul])
-    · simp [close s a t ha ht]
-  have mass (s : C) : ∑ t : C, K s t = 1 := by
-    have e := meanEq s (fun _ ↦ 1)
+    · simp [close a t ha ht]
+  have mass : ∑ t : C, K s t = 1 := by
+    have e := meanEq (fun _ ↦ 1)
     simp only [nominalTreeMean,mul_one, row] at e
     exact e.symm.trans (qmass _)
-  have drift (s : C) : U s.1 w ≤ ∑ t : C, K s t * U t.1 w := by
+  have drift : U s.1 w ≤ ∑ t : C, K s t * U t.1 w := by
     let h := Game.History.initial (G := G) s.1
     let q := G.jointPMF σ h
     let Z (a : TreeOutcome G s.1) : I → ℝ :=
@@ -97,7 +96,7 @@ theorem rightNominalPrice_class_step (M : ℝ) (m : I → S → ℝ) (C : Finset
         intro t _
         by_cases ht : t ∈ C
         · simp only [Z,if_pos (show q a ≠ 0 ∧ t ∈ C from ⟨ha,ht⟩)]
-        · simp only [close s a t ha ht,ENNReal.toReal_zero,zero_mul]
+        · simp only [close a t ha ht,ENNReal.toReal_zero,zero_mul]
     have rowEq (a : G.JointAction s.1) (ha : q a ≠ 0) (i : I) :
         ∑ t, (G.transition s.1 a t).toReal * Z (a,t) i = w i := by
       rw [← one_mul (w i),← row a,Finset.sum_mul]
@@ -105,7 +104,7 @@ theorem rightNominalPrice_class_step (M : ℝ) (m : I → S → ℝ) (C : Finset
       intro t _
       by_cases ht : t ∈ C
       · simp only [Z,if_pos (show q a ≠ 0 ∧ t ∈ C from ⟨ha,ht⟩)]
-      · simp only [close s a t ha ht,ENNReal.toReal_zero,zero_mul]
+      · simp only [close a t ha ht,ENNReal.toReal_zero,zero_mul]
     have branchCap (i : I) :
         nominalTreeCeiling G s.1 σ (fun a ↦ Z a i) i ≤ w i := by
       apply ciSup_le
@@ -129,7 +128,7 @@ theorem rightNominalPrice_class_step (M : ℝ) (m : I → S → ℝ) (C : Finset
           simp only [f,Z,zero,ne_self_iff_false,false_and,if_false]
         rw [eq]
         exact (le_ciSup (Set.finite_range _).bddAbove b :
-          _ ≤ nominalTreeCeiling G s.1 σ (fun a ↦ m i a.2) i).trans (cap s i)
+          _ ≤ nominalTreeCeiling G s.1 σ (fun a ↦ m i a.2) i).trans (cap i)
       · have eq : statePure G i s.1 x f b = statePure G i s.1 x (fun _ ↦ w i) b := by
           unfold statePure
           apply Finset.sum_congr rfl
@@ -156,9 +155,22 @@ theorem rightNominalPrice_class_step (M : ℝ) (m : I → S → ℝ) (C : Finset
     have step := (rightNominalPrice_certificate (G := G) M m).2.2 s.1 w σ Z (hw s) zfloor branchCap
     change U s.1 w ≤ _ at step
     simp only [loss,sub_self,Finset.sum_const_zero,zero_add] at step
-    rw [matchMean (fun a z ↦ U a.2 z),meanEq s (fun t ↦ U t w)] at step
+    rw [matchMean (fun a z ↦ U a.2 z),meanEq (fun t ↦ U t w)] at step
     exact step
-  exact ⟨mass s₀,drift s₀⟩
+  exact ⟨mass,drift⟩
+
+theorem rightNominalPrice_class_step (M : ℝ) (m : I → S → ℝ) (C : Finset S)
+    (σ : G.Profile) (w : I → ℝ)
+    (hw : ∀ s : C, w ∈ orthant m s.1)
+    (close : ∀ (s : C) (a : G.JointAction s.1) (t : S),
+      G.jointPMF σ (Game.History.initial s.1) a ≠ 0 → t ∉ C → G.transition s.1 a t = 0)
+    (cap : ∀ (s : C) i,
+      nominalTreeCeiling G s.1 σ (fun a ↦ m i a.2) i ≤ w i)
+    (s₀ : C) :
+    (∑ t : C, classKernel C σ s₀ t = 1) ∧
+    rightNominalPrice (G := G) M m s₀.1 w ≤
+      ∑ t : C, classKernel C σ s₀ t * rightNominalPrice (G := G) M m t.1 w :=
+  rightNominalPrice_class_step_at M m C σ w hw s₀ (close s₀) (cap s₀)
 
 /-- The irreducible kernel used in the proof may mix closed products.
 Each product has already supplied its own exact Bellman inequality.

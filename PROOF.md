@@ -1,8 +1,13 @@
 # Proof map for the deterministic reduction
 
-The target is `DeterministicGame.FullReduction`. The target compares three
-universal assertions about the same public-history stochastic-game model.
-Restricting to a smaller class gives two of the four implications directly.
+The theorem `DeterministicGame.fullReduction` proves
+`DeterministicGame.FullReduction`. It compares three universal assertions
+about the same public-history stochastic-game model. Restricting to a
+smaller class gives two of the four implications directly. Each assertion
+requires one payoff vector, and for each accuracy one profile and one
+threshold for all initial states, players, longer horizons, and unilateral
+behavioral deviations. [Lean statement](DeterministicGame/Target.lean) ·
+[Main theorem](DeterministicGame/DeterministicReduction.lean)
 
 ## Deterministic transitions from one prize per date
 
@@ -63,10 +68,13 @@ independent of the horizon and profile.
 
 `TransitionSimulation.adaptiveWitnesses_of_all_simulators` obtains the exact
 adaptive hypothesis. The row rules and independent strategy prescriptions
-are fixed before the unbounded horizon sequence. The substantive remaining
-implication is `AdaptiveExtraction`, which concludes nominal uniform payoff
-existence. `ReductionAssembly.lean` assembles statewise witnesses with a
-common threshold over the finite set of starts. [Actual finite comparison](DeterministicGame/AuditSimulation.lean)
+are fixed before the unbounded horizon sequence. Adaptive extraction
+concludes nominal uniform payoff existence using the positive certificate
+argument below. `ReductionAssembly.lean` assembles statewise witnesses
+with a common threshold over the finite set of starts. The contrapositive
+gives a failing simulator of the original game with player type `Option I`.
+[Actual finite comparison](DeterministicGame/AuditSimulation.lean) ·
+[Counterexample transfer](DeterministicGame/DeterministicReduction.lean)
 
 ### Off-path floor
 
@@ -313,26 +321,36 @@ accuracy. [Discount schedule](DeterministicGame/ActualDiscountSchedule.lean) ·
 [Reflected buffer](DeterministicGame/DiscountBuffer.lean) ·
 [Uniform punishment](DeterministicGame/NominalPunishment.lean)
 
-A periodic state-visit schedule with an irreducible average kernel
-has a bounded public continuation potential. The Poisson equation
-for the average kernel centers each state's full-period mean. A sum
-over the unfinished parts of the periods cancels the scheduling
-discrepancy at each visit. Public actions determine the visit counts.
+For a regional menu pair, first choose a finite balanced occupation and
+one admissible crossing mode for each proper cut of the region. Add a
+small positive stationary exploratory occupation constructed from these
+crossings and closed fallback rows. Its average kernel is irreducible.
+At each state, a deterministic visit schedule selects modes so their
+counts differ from their real target frequencies by a bounded amount.
+The Poisson equation for the average kernel and this bounded count
+discrepancy give a bounded public continuation potential. Each selected
+mode uses the prescribed independent action marginals and respects the
+pure-action caps.
 For the potential-adjusted reward, a player's score increment depends
 only on that player's own action and the prescribed rivals' marginals.
 Under a unilateral deviation it accounts for the change in conditional
 mean reward. Each honest player's score has conditional mean zero.
 A squared score divided by the square of the time scale, plus a
-vanishing variance reserve, gives the uniform alarm bound. The stopped
-prefix and tail inequalities handle every deadline. The successor
-minmax bound is averaged before conditioning on the successor.
+variance reserve that vanishes with the time scale gives the uniform
+alarm bound. An unsupported action triggers the alarm before the next
+state is observed. The monitor records the actual successor for the
+subsequent minmax punishment and freezes the score at the first alarm.
+The stopped prefix and tail inequalities handle every deadline. The
+successor minmax bound is averaged before conditioning on the successor.
+Arbitrarily accurate menu witnesses give the claimed controller at every
+pair in the closed menu.
 [Markov potential](DeterministicGame/FiniteMarkovPotential.lean) ·
-[Visit schedule](DeterministicGame/RegionalCenteredMode.lean) ·
-[Monitoring](DeterministicGame/RegionalMonitor.lean) ·
-[Stopped prefix](DeterministicGame/RegionalFiniteAccounting.lean) ·
-[Stopped tail](DeterministicGame/RegionalTailAccounting.lean)
+[Visit schedule](DeterministicGame/WeightedVisit.lean) ·
+[Occupation construction](DeterministicGame/RegionalMenuSchedule.lean) ·
+[Public alarm](DeterministicGame/RegionalAlarm.lean) ·
+[Behavioral implementation](DeterministicGame/NominalRegionalController.lean)
 
-### Smooth nominal certificates and remaining transport
+### Smooth nominal certificates and finite patch ranks
 
 Under the same inputs, failure of a uniform payoff gives one positive
 lower bound over all feasible root ceilings. Subtracting the sum of the
@@ -355,16 +373,94 @@ class. The mixture is used in the inequality. The physical prescriptions
 in each step remain independent products.
 [Class equality](DeterministicGame/NominalClassEquality.lean)
 
-The remaining nominal input is a uniform controller for every closed
-regional menu pair. This requires selecting compatible schedules from
-the balanced occupations and cut witnesses, installing the alarms and
-uniform punishments on actual histories, and passing to the closure.
-The transport still needs the finite patch classes, a rank controlling
-expected interclass transitions, and assembly of the smooth partition and
-local comparisons for the actual smoothed functions. These inputs must give one positive tolerance and
-one root margin for trees of arbitrary depth.
-[Conditional reduction](DeterministicGame/UnaryElimination.lean) ·
-[Regional certificates](DeterministicGame/RegionalCertificates.lean)
+Fix a patch center and radius $\rho$. Keep a finite grid of independent
+products whose pure caps are at most the center plus $2\rho$ and whose
+state floors are at most the center plus $4\rho$. The grid is chosen
+fine enough that every product capped by the center plus $\rho$ admits
+a barycentric representation by retained products. The coefficients
+come from separate simplex decompositions for each player's marginal.
+Their product reproduces the complete joint-action law, hence the
+successor law, for the rank inequality.
+
+In the finite controlled kernel, merge intersecting closed end
+components. Charge one each time the state leaves its class. For every
+stationary pure selector a finite positive-probability path leads from
+each active state to a sink class. A discounted path inequality bounds
+expected discounted total charges uniformly in the discount, using
+finiteness of the selectors. Passing to a limit gives a nonnegative
+rank which decreases in expectation by at least the class-change
+probability for every allowed decision. It is constant inside each
+closed class. The finite grid transfers the rank inequality to all
+products covered by the patch. The nominal prices agree on each class
+at price vectors above the center plus $4\rho$.
+[Product grid](DeterministicGame/ProductGrid.lean) ·
+[Controlled rank](DeterministicGame/FiniteControlRank.lean) ·
+[Patch rank and equality](DeterministicGame/NominalPatchRank.lean)
+
+### Adaptive transport and the fixed tolerance
+
+Cover a compact convex price box by finitely many patches of radius
+$\rho$. Use smooth weights $\chi_j=f_j^2$ with sum one on the box and
+support in those patches. If the smoothing shifts are between
+$5\rho$ and $15\rho$ in every coordinate, an active patch's class
+equality holds over the entire smoothing support. Blend the patch ranks
+as $K_s(x)=\sum_j\chi_j(x)K_{j,s}$.
+
+At a public history, let $w$ be the parent ceiling, let $z$ be the
+adaptive child ceiling, and let $r$ be the adaptive-to-nominal row
+likelihood ratio for the realized action and successor. If $\delta$ is
+the common upward shift, the nominal comparison evaluates the child
+at $w+\delta\mathbf{1}+r(z-w)$. Its nominal expectation equals the
+adaptive continuation expectation plus $\delta$ under every pure
+unilateral action. At a zero nominal transition assign the nominal
+successor floor. Both laws put zero mass there. Nearby augmented floors
+and a small enough row tolerance keep the shifted ceilings above the
+nominal floor.
+
+Let $l$ be the total honest continuation slack, $H$ the nominal expected
+class-change probability weighted by the active patches, and $B$ the
+adaptive expected sum of squared coordinate displacements. If $E$ is the
+adaptive honest expectation, the shifted smooth price $U$, blended rank
+$K$, and quadratic potential $V$ satisfy
+
+$$
+\begin{aligned}
+U_s-EU &\le l+C\theta(H+B),\\
+K_s-EK &\ge H/4-C(l+B),\\
+V_s-EV &\le 2Ml-B.
+\end{aligned}
+$$
+
+The price error follows from the radial second-order bound and from
+the equality of base prices on active classes. In the rank comparison,
+the common gradient term is bounded by the slack since each honest
+mean coordinate displacement is nonpositive. Derivative differences
+contain the factor $\sqrt{\chi_j}$ on a cut. Young's inequality absorbs
+these terms into a fraction of the class-change drift and a fixed
+multiple of the variance. All derivative bounds are fixed on the
+compact box, before choosing a tolerance or seeing a history.
+[Actual row comparison](DeterministicGame/TransportedRow.lean) ·
+[Smooth partition](DeterministicGame/SquaredPatchPartition.lean) ·
+[Local drift estimates](DeterministicGame/LocalPatchTransport.lean)
+
+Use the corrected price $(1-a)U-bK+kV-c$. Choose $a,b,k$ proportional
+to the row tolerance so the cut, variance, and slack terms are each
+absorbed. The common leaf adjustment $c$ pays for the upward shift and
+menu approximation error. Choose both small compared to the nominal
+root margin. The corrected price retains at least one quarter of that
+margin for every feasible root ceiling.
+
+The augmented floor converges to the nominal floor as the tolerance
+tends to zero. Uniform menu approximation on a strictly larger nominal
+box lets one positive tolerance meet all the floor, menu, and drift
+bounds at once. Uniqueness of the sampled discounted limits identifies
+the floor in the certificate with the floor used in the adaptive tree.
+The corrected Bellman inequality telescopes for any finite depth.
+Arbitrarily cheap adaptive trees would contradict its positive root
+margin, so any adaptive witness gives a nominal uniform payoff.
+[Positive certificate](DeterministicGame/TransportCertificate.lean) ·
+[Finite-tree telescoping](DeterministicGame/RegionalCertificates.lean) ·
+[Adaptive extraction and main theorem](DeterministicGame/DeterministicReduction.lean)
 
 The punishment target is Neyman's uniform upper minmax for independently
 mixed opponents with perfect monitoring. The relevant timeout result in
