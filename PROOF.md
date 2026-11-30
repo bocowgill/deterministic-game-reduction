@@ -125,9 +125,11 @@ The remaining algebraic obligation is `UnaryPolynomialElimination`.
 The input may contain nested real quantifiers and arbitrary real payoff
 and transition parameters. The root-witness lemma reduces testing an
 existential sign vector in one variable to a zero of a carrier polynomial
-or its derivative, or a tail sign vector. Determining which sign
-patterns occur at parameter-dependent roots still needs a uniform
-algebraic proof. [Neyman, *Stochastic Games: Existence of the MinMax*](https://ratio.huji.ac.il/files/dp295.pdf) · [Cohen and Mahboubi, *Formal Proofs in Real Algebraic Geometry*](https://doi.org/10.2168/LMCS-8(1:2)2012)
+or its derivative, or a tail sign vector. Lean recovers the exact count of each sign vector on a given finite
+root set from the Tarski queries of products with exponents zero, one,
+or two. The remaining algebraic step is to express those query values
+by finitely many polynomial sign tests uniformly in the input
+coefficients, including vanishing leading coefficients. [Sign counts](DeterministicGame/PolynomialSignCounts.lean) · [Cohen and Mahboubi, §5](https://lmcs.episciences.org/844/pdf) [Neyman, *Stochastic Games: Existence of the MinMax*](https://ratio.huji.ac.il/files/dp295.pdf) · [Cohen and Mahboubi, *Formal Proofs in Real Algebraic Geometry*](https://doi.org/10.2168/LMCS-8(1:2)2012)
 
 ### Adaptive extraction
 

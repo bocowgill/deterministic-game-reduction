@@ -45,7 +45,9 @@ The simulator uses two dates per physical stage. The original players choose the
 
 ## Open proof obligations
 
-The final Lean theorem is conditional on `UnaryPolynomialElimination` and `RobustCertificateExistence`. The second premise asks for a positive certificate at some strictly positive row tolerance whenever the nominal game has no statewise uniform payoff. The paper argument needs a nominal uniform implementation theorem, including regional continuations and timeout punishment, and a construction of a smooth certificate with local rank and Taylor estimates that survive the row perturbation. Those steps remain to be formalized. [Proof map](PROOF.md)
+The final Lean theorem is conditional on `UnaryPolynomialElimination` and `RobustCertificateExistence`. Lean verifies the recovery of finite root sign counts from Tarski queries. Computing those queries by polynomial sign tests uniformly in the coefficients remains open in this formalization. [Root sign counts](DeterministicGame/PolynomialSignCounts.lean)
+
+The second premise asks for a positive certificate at some strictly positive row tolerance whenever the nominal game has no statewise uniform payoff. The paper argument needs a nominal uniform implementation theorem, including regional continuations and timeout punishment, and a construction of a smooth certificate with local rank and Taylor estimates that survive the row perturbation. Those steps remain to be formalized. [Proof map](PROOF.md)
 
 ## Local verification
 
