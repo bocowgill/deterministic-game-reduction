@@ -127,9 +127,16 @@ and transition parameters. The root-witness lemma reduces testing an
 existential sign vector in one variable to a zero of a carrier polynomial
 or its derivative, or a tail sign vector. Lean recovers the exact count of each sign vector on a given finite
 root set from the Tarski queries of products with exponents zero, one,
-or two. The remaining algebraic step is to express those query values
-by finitely many polynomial sign tests uniformly in the input
-coefficients, including vanishing leading coefficients. [Sign counts](DeterministicGame/PolynomialSignCounts.lean) · [Cohen and Mahboubi, §5](https://lmcs.episciences.org/844/pdf) [Neyman, *Stochastic Games: Existence of the MinMax*](https://ratio.huji.ac.il/files/dp295.pdf) · [Cohen and Mahboubi, *Formal Proofs in Real Algebraic Geometry*](https://doi.org/10.2168/LMCS-8(1:2)2012)
+or two. A symbolic pseudo-remainder step cancels the scheduled coefficient using
+the square of the actual leading coefficient of the specialized divisor.
+Lean checks specialization, strict degree decrease, and positive scaling.
+A finite set of parameter-polynomial tests covers every possible divisor
+degree at each step. Agreement on those signs forces agreement on the
+complete chain's two tail sign lists. Given the scalar Sturm–Tarski
+identity for this chain, Lean derives uniform determination of each
+Tarski query. The remaining work is to connect the upstream scalar
+identity to this chain and assemble the one-coordinate projections.
+[Sign counts](DeterministicGame/PolynomialSignCounts.lean) · [Symbolic chains](DeterministicGame/ParametricSturmChain.lean) · [TauCeti scalar theorem](https://github.com/TauCetiProject/TauCeti/blob/1c497c347f615b3087cb605f8cf743e591376105/TauCeti/Algebra/Polynomial/Sturm/Infinity.lean#L180)
 
 ### Adaptive extraction
 
