@@ -72,17 +72,33 @@ restriction on the starting history. The threshold in
 players, row rules, and opponent profiles, given the augmented minmax
 limits and their lower comparison to the nominal floor.
 
-For the discounted perturbation argument, the new proof eliminates
-states in the normalized linear equations for stationary choices. It uses
-the sum of positive exit mass and outgoing off-diagonal masses as each
-elimination denominator. Under a symmetric relative factor $\rho$, one
-elimination worsens the factor to $\rho^3$. The resulting bound on the
-shifted discounted value is uniform in the discount and depends only on
-the number of states. `track_contracting_fixed_points` proves the
-finite-horizon tracking step once successive distances along the
-discounted curve are summable. The discounted minmax representation over
-stationary choices and the summable-variation property for the
-independent-opponent Bellman operator still require formal proofs.
+Lean identifies the finite-horizon upper minmax with a statewise Bellman
+recursion. The tested player can use pure backward induction. The opponents
+choose independent products and can implement statewise approximate
+minimizers using the remaining horizon. The approximation error is at most
+$N\varepsilon$ in total payoff and tends to zero at each fixed $N$.
+The normalized recursion gives the discounted contraction. Its fixed point
+equals the infimum over stationary independent opponents of the supremum
+over stationary pure responses.
+
+The discounted perturbation proof eliminates states from the normalized
+linear equations for fixed stationary choices. Under a symmetric relative
+factor $\rho$, each elimination gives factor $\rho^3$ for the retained
+system. The resulting additive bound is uniform in the discount. Setting
+each table entry to its nominal row makes table labels payoff-irrelevant
+and recovers the nominal Bellman recursion. The perturbed table game
+therefore has a discounted upper minmax within a bound that tends to zero
+with the relative row tolerance. The bound uses the physical reward bound
+and state count, even when the number of table actions changes.
+
+`robust_offpath_of_variation` derives the one-threshold lower bound and
+the nominal finite-horizon limit from summable variation of the actual
+sampled discounted values in both games. Lean proves the variation
+condition from eventual monotonicity of each coordinate. Establishing
+that eventual monotonicity for the independent-opponent Bellman fixed
+points is the outstanding regularity step. The paper route uses
+semialgebraicity of the discounted values. [Neyman, *Stochastic Games:
+Existence of the MinMax*](https://ratio.huji.ac.il/files/dp295.pdf)
 
 ### Adaptive extraction
 

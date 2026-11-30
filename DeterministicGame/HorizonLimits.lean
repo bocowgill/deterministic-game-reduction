@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Topology.MetricSpace.Pseudo.Pi
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 
@@ -75,6 +76,47 @@ theorem tendsto_of_tracking {V : Type*} [PseudoMetricSpace V]
   apply squeeze_zero (fun _ ↦ dist_nonneg) (fun _ ↦ dist_triangle _ _ _)
   simpa only [add_zero] using h
 
+private theorem scalar_variation_of_monotone (x : ℕ → ℝ) (M : ℝ)
+    (hbounded : ∀ n, |x n| ≤ M) (hmono : Monotone x) :
+    Summable (fun n ↦ dist (x n) (x (n + 1))) := by
+  have step (n : ℕ) : dist (x n) (x (n + 1)) = x (n + 1) - x n := by
+    rw [dist_comm, Real.dist_eq, abs_of_nonneg]
+    exact sub_nonneg.mpr (hmono (Nat.le_succ _))
+  have partialSum (n : ℕ) : (∑ j ∈ Finset.range n, dist (x j) (x (j + 1))) = x n - x 0 := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [Finset.sum_range_succ, ih, step]
+      ring
+  apply summable_of_sum_range_le (c := 2 * M) (fun _ ↦ dist_nonneg)
+  intro n
+  rw [partialSum]
+  linarith only [(abs_le.mp (hbounded n)).2, (abs_le.mp (hbounded 0)).1]
+
+/-- Eventual monotonicity of bounded real coordinates is sufficient for
+summable variation in the finite-dimensional sup metric. -/
+theorem summable_variation_of_eventual_monotone {S : Type*} [Fintype S]
+    (u : ℕ → S → ℝ) (M : ℝ) (hbounded : ∀ n s, |u n s| ≤ M)
+    (eventual : ∀ s, ∃ k, Monotone (fun n ↦ u (n + k) s) ∨ Antitone (fun n ↦ u (n + k) s)) :
+    Summable (fun n ↦ dist (u n) (u (n+1))) := by
+  have each (s : S) : Summable (fun n ↦ dist (u n s) (u (n+1) s)) := by
+    obtain ⟨k, hk | hk⟩ := eventual s
+    · apply (summable_nat_add_iff k).1
+      have hh := scalar_variation_of_monotone (fun n ↦ u (n + k) s) M (fun _ ↦ hbounded _ s) hk
+      simpa only [Nat.add_right_comm] using hh
+    · apply (summable_nat_add_iff k).1
+      have hmono : Monotone (fun n ↦ -u (n + k) s) := fun _ _ h ↦ neg_le_neg (hk h)
+      have hh := scalar_variation_of_monotone (fun n ↦ -u (n + k) s) M
+        (fun _ ↦ by simpa only [abs_neg] using hbounded _ s) hmono
+      simpa only [Nat.add_right_comm, dist_neg_neg] using hh
+  have hsum : Summable (fun n ↦ ∑ s, dist (u n s) (u (n+1) s)) :=
+    summable_sum (s := Finset.univ) (fun s _ ↦ each s)
+  refine hsum.of_nonneg_of_le (fun _ ↦ dist_nonneg) (fun n ↦ ?_)
+  have hn : 0 ≤ ∑ s, dist (u n s) (u (n + 1) s) := Finset.sum_nonneg (fun _ _ ↦ dist_nonneg)
+  exact (dist_pi_le_iff hn).2 (fun s ↦
+    Finset.single_le_sum (fun _ _ ↦ dist_nonneg) (Finset.mem_univ s))
+
 #print axioms track_contracting_fixed_points
+#print axioms summable_variation_of_eventual_monotone
 
 end DeterministicGame
