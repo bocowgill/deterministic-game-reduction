@@ -24,6 +24,8 @@ For every independently randomized profile in the encoded prize game, the expect
 
 Lean defines the history-dependent law on exactly the nominal feasible public histories. For each nominal row it constructs a finite catalog of admissible probability distributions. An independently randomized table from these catalogs realizes the entire adaptive array in expectation. The finite-product and normalized-weight estimates needed for the stationary minmax comparison also have checked proofs. [Adaptive law](DeterministicGame/AdaptiveRows.lean) · [Finite table mixtures](DeterministicGame/AdaptiveCatalog.lean) · [Tree weight estimates](DeterministicGame/TreeWeights.lean)
 
+The augmented finite game now has the original physical actions and one separate table chooser. Lean checks projection of all feasible histories, preservation of physical unilateral policy changes, and the off-path one-step Bellman comparison for a supplied table mixture that realizes the adaptive row. [Augmented game and comparison](DeterministicGame/AugmentedTable.lean)
+
 ## Open proof obligations
 
 The implication from universal deterministic-transition existence to universal finite stochastic-game existence remains open in Lean. Connect the scored simulator to the actual expected averages, then prove the adaptive transition extraction theorem. The extraction uses robust independent upper minmax bounds at all histories, conditional occupation extraction, finite stopping certificates, and transport of the Bellman inequalities over history-dependent rows. [Proof map](PROOF.md)

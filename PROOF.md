@@ -57,7 +57,16 @@ The adaptive row model now has a compiled transition-support theorem and a
 fresh-start law at every feasible public history. A finite convex catalog
 of admissible rows gives a single table action space at a physical state.
 Independent choices across its entries recover every admissible array in
-expectation. The tree weight comparison checks the effect of a common
+expectation. The augmented game is now an actual instance of the public-history model.
+Erasing table choices preserves feasible histories and commutes with extending
+the record. Lean also checks the lift of a unilateral physical deviation.
+At a fixed history, the exact table mixture preserves the real-valued
+continuation expectation against each candidate own action. The remaining
+off-path task is to obtain the lower comparison from the actual augmented
+upper minmax and carry it through finite and long horizons. This includes
+the projection of deviators whose actions depend on past table labels.
+
+The tree weight comparison checks the effect of a common
 relative row perturbation once stationary probabilities are expressed in
 normalized tree weights.
 
