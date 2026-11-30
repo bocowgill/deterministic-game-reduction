@@ -1,0 +1,16 @@
+name = "deterministic_game_reduction"
+defaultTargets = ["DeterministicGame"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "FormalConjecturesForMathlib"
+globs = ["FormalConjecturesForMathlib.+"]
+
+[[lean_lib]]
+name = "DeterministicGame"
+globs = ["DeterministicGame.+"]
