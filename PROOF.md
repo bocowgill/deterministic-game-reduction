@@ -53,32 +53,51 @@ bound. The row rules and actual independent strategies are fixed before
 quantifying over the relevant unbounded horizons. The nominal conclusion
 must satisfy the full uniform Nash payoff definition.
 
-The adaptive row model now has a compiled transition-support theorem and a
-fresh-start law at every feasible public history. A finite convex catalog
-of admissible rows gives a single table action space at a physical state.
-Independent choices across its entries recover every admissible array in
-expectation. The augmented game is now an actual instance of the public-history model.
-Erasing table choices preserves feasible histories and commutes with extending
-the record. Lean also checks the lift of a unilateral physical deviation.
-At a fixed history, the exact table mixture preserves the real-valued
-continuation expectation against each candidate own action. The remaining
-off-path task is to obtain the lower comparison from the actual augmented
-upper minmax and carry it through finite and long horizons. This includes
-the projection of deviators whose actions depend on past table labels.
+### Off-path floor
 
-The tree weight comparison checks the effect of a common
-relative row perturbation once stationary probabilities are expressed in
-normalized tree weights.
+The adaptive row model starts from any feasible physical public history.
+The finite table catalog combines admissible rows into a game with one
+additional table chooser. Its canonical mixed action induces exactly the
+given physical row, even when the physical player being tested remembers
+all preceding table labels.
 
-The likelihood-ratio module verifies the exact one-step ceiling transport.
-It preserves the honest charge and every unilateral comparison, even for a
-joint action that has zero honest mass. The remaining global proof needs the
-robust off-path upper minmax theorem, conditional occupation and finite-tree
-extraction, the physical implementation of good and timeout leaves, and the
-Bellman correction that controls accumulated transition perturbations over
-arbitrarily deep trees.
+Lean evaluates the actual adaptive expected average by Bellman recursion.
+It re-roots the continuation at the current state and transports a
+response back by stripping the fixed public prefix. Against fixed
+physical rivals, a pure response chosen by backward induction dominates
+every augmented behavioral response. These steps prove
+`DeterministicGame.finiteUpper_le_offpath` without any probability
+restriction on the starting history. The threshold in
+`uniform_offpath_from_augmented_limits` is common to all histories,
+players, row rules, and opponent profiles, given the augmented minmax
+limits and their lower comparison to the nominal floor.
 
-The key transfer step is to derive a nominal uniform payoff from a sequence
-of games with fixed history-dependent rows at each prescribed accuracy.
-Finite-horizon continuity alone supplies estimates that can grow with the
-horizon and does not furnish that step.
+For the discounted perturbation argument, the new proof eliminates
+states in the normalized linear equations for stationary choices. It uses
+the sum of positive exit mass and outgoing off-diagonal masses as each
+elimination denominator. Under a symmetric relative factor $\rho$, one
+elimination worsens the factor to $\rho^3$. The resulting bound on the
+shifted discounted value is uniform in the discount and depends only on
+the number of states. `track_contracting_fixed_points` proves the
+finite-horizon tracking step once successive distances along the
+discounted curve are summable. The discounted minmax representation over
+stationary choices and the summable-variation property for the
+independent-opponent Bellman operator still require formal proofs.
+
+### Adaptive extraction
+
+The likelihood-ratio module verifies exact transport of all one-step
+ceiling comparisons. The old potential's common value cancels by
+normalization of the two rows. Under local Taylor and cut estimates, the
+remaining error is controlled by cut mass and squared continuation
+displacement. `CertificateTree.corrected_root_le_cost` then proves that
+one rank and quadratic correction works on a finite tree of arbitrary
+depth with a different row rule at each node.
+
+To apply the certificate to the game, the proof still needs conditional
+occupation extraction, feasible regional payoff sets and cut witnesses,
+the construction and implementation of good and timeout leaves, and the
+uniform local estimates for the actual smoothed potential and cut ranks.
+The final theorem must turn adaptive subsequence regret into one nominal
+payoff target with a fixed policy per tolerance and a common
+large-horizon guarantee.

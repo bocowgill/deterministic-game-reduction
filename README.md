@@ -20,17 +20,16 @@ Working paper forthcoming. OpenAI Codex helped with the Lean formalization.
 
 For every independently randomized profile in the encoded prize game, the expected payoff at a complete-block horizon equals the original expected integer entitlement divided by the number of microdates. This holds for profiles formed by lifting any source deviation. A uniform approximation bound for real rewards and compactness of the finite payoff cube remove rounding and recover one payoff vector for all accuracies. [Complete-block payoff theorem](DeterministicGame/BlockPayoffs.lean) · [Prize equivalence in Lean](DeterministicGame/Rounding.lean)
 
-## Adaptive transition groundwork
+## Adaptive rows and off-path minmax
 
-Lean defines the history-dependent law on exactly the nominal feasible public histories. For each nominal row it constructs a finite catalog of admissible probability distributions. An independently randomized table from these catalogs realizes the entire adaptive array in expectation. The finite-product and normalized-weight estimates needed for the stationary minmax comparison also have checked proofs. [Adaptive law](DeterministicGame/AdaptiveRows.lean) · [Finite table mixtures](DeterministicGame/AdaptiveCatalog.lean) · [Tree weight estimates](DeterministicGame/TreeWeights.lean)
-
-The augmented finite game now has the original physical actions and one separate table chooser. Lean checks projection of all feasible histories, preservation of physical unilateral policy changes, and the off-path one-step Bellman comparison for a supplied table mixture that realizes the adaptive row. [Augmented game and comparison](DeterministicGame/AugmentedTable.lean)
+- The augmented table game realizes each history-dependent transition array by drawing a fresh independent table at the physical history. Lean checks the joint law of the physical move and successor. [Augmented game](DeterministicGame/AugmentedTable.lean) · [Exact table law](DeterministicGame/CanonicalTables.lean)
+- Lean computes the actual expected average by backward recursion. At any feasible physical history, a horizon-dependent physical response dominates every augmented deviation, including deviations that observe all past tables. The finite-horizon upper minmax of the augmented game is therefore a lower bound on the physical best-response payoff. [Payoff evaluation](DeterministicGame/AdaptiveEvaluation.lean) · [Response comparison](DeterministicGame/ResponseProjection.lean) · [Off-path bound](DeterministicGame/OffPathFloor.lean)
+- Given convergence of the augmented upper minmax and a bound comparing its limit to the nominal floor, one threshold works across players, histories, admissible row rules, and fixed opposing strategies. The discounted comparison for fixed stationary choices is verified by eliminating states, with an error uniform in the discount. A separate lemma transfers the discounted limit to finite horizons when the discounted values have summable variation. [Off-path threshold](DeterministicGame/OffPathFloor.lean) · [State elimination](DeterministicGame/DiscountedRows.lean) · [Horizon limits](DeterministicGame/HorizonLimits.lean)
+- The finite-tree correction absorbs local residuals with a rank and a quadratic potential. One corrected potential gives a bound independent of tree depth, with different admissible perturbations at different nodes. [Adaptive certificate](DeterministicGame/AdaptiveCertificate.lean)
 
 ## Open proof obligations
 
-The implication from universal deterministic-transition existence to universal finite stochastic-game existence remains open in Lean. Connect the scored simulator to the actual expected averages, then prove the adaptive transition extraction theorem. The extraction uses robust independent upper minmax bounds at all histories, conditional occupation extraction, finite stopping certificates, and transport of the Bellman inequalities over history-dependent rows. [Proof map](PROOF.md)
-
-A Palomar package for the full reduction requires this remaining implication and a matching Challenge and Solution comparison.
+The stochastic-to-deterministic implication remains open in Lean. The minmax comparison needs the finite-game convergence and discounted optimization results that connect the checked matrix bound to the nominal floor. Adaptive extraction needs conditional occupation and stopping-tree construction, convergence of the feasible regional payoff sets, and verification of the local rank and variance estimates for the actual game. The scored deterministic simulator also needs an end-to-end expected-payoff comparison. [Proof map](PROOF.md)
 
 ## Local verification
 
