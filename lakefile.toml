@@ -14,3 +14,7 @@ globs = ["FormalConjecturesForMathlib.+"]
 [[lean_lib]]
 name = "DeterministicGame"
 globs = ["DeterministicGame.+"]
+
+[[lean_lib]]
+name = "SturmTarskiBackport"
+globs = ["SturmTarskiBackport.+"]

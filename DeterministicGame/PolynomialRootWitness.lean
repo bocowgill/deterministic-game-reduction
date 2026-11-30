@@ -64,9 +64,9 @@ private theorem nonzero_roots_finite (p : ℝ[X]) (hp : p ≠ 0) : {x | p.IsRoot
 /-- For a common nonzero multiple of the nonzero inputs, each realized
 sign vector is represented at a carrier root, at a derivative root between
 two carrier roots, or by a leading-coefficient sign vector at a tail. -/
-theorem polynomial_sign_witness {A : Type} (f : A → ℝ[X]) (p : ℝ[X]) (hp : p ≠ 0)
+theorem polynomial_sign_witness_nonzero {A : Type} (f : A → ℝ[X]) (p : ℝ[X]) (hp : p ≠ 0)
     (contains : ∀ j, f j ≠ 0 → f j ∣ p) (x : ℝ) :
-    (∃ y, (p.IsRoot y ∨ p.derivative.IsRoot y) ∧
+    (∃ y, (p.IsRoot y ∨ (p.derivative ≠ 0 ∧ p.derivative.IsRoot y)) ∧
       ∀ j, SameSign ((f j).eval x) ((f j).eval y)) ∨
     (∀ j, SameSign ((f j).eval x) (f j).leadingCoeff) ∨
     (∀ j, SameSign ((f j).eval x) ((f j).comp (-X)).leadingCoeff) := by
@@ -92,7 +92,13 @@ theorem polynomial_sign_witness {A : Type} (f : A → ℝ[X]) (p : ℝ[X]) (hp :
       have he : p.eval l = p.eval r := hll.1.trans hrr.1.symm
       obtain ⟨y, hy, hy'⟩ := exists_deriv_eq_zero (hxi.1.trans hxi.2) p.continuous.continuousOn he
       rw [p.deriv] at hy'
-      refine Or.inl ⟨y, Or.inr hy', fun j ↦ ?_⟩
+      have hder : p.derivative ≠ 0 := by
+        intro h
+        have hc := eq_C_of_derivative_eq_zero h
+        have hz := hll.1
+        rw [IsRoot, hc, eval_C] at hz
+        exact hp (hc.trans (by rw [hz, map_zero]))
+      refine Or.inl ⟨y, Or.inr ⟨hder, hy'⟩, fun j ↦ ?_⟩
       by_cases h : f j = 0
       · simp [h, SameSign]
       · exact sameSign_on_rootFree isPreconnected_Ioo (f j) hxi hy
@@ -109,6 +115,18 @@ theorem polynomial_sign_witness {A : Type} (f : A → ℝ[X]) (p : ℝ[X]) (hp :
     · exact left_sign (f j) x fun y hy ↦ lt_of_not_ge fun hyx ↦
         (hyx.eq_or_lt.elim (fun he ↦ hx (he.symm ▸ share j h y hy))
           (fun hlt ↦ hl ⟨y, share j h y hy, hlt⟩))
+
+/-- The root and tail witness theorem without the derivative nonzero witness. -/
+theorem polynomial_sign_witness {A : Type} (f : A → ℝ[X]) (p : ℝ[X]) (hp : p ≠ 0)
+    (contains : ∀ j, f j ≠ 0 → f j ∣ p) (x : ℝ) :
+    (∃ y, (p.IsRoot y ∨ p.derivative.IsRoot y) ∧
+      ∀ j, SameSign ((f j).eval x) ((f j).eval y)) ∨
+    (∀ j, SameSign ((f j).eval x) (f j).leadingCoeff) ∨
+    (∀ j, SameSign ((f j).eval x) ((f j).comp (-X)).leadingCoeff) := by
+  rcases polynomial_sign_witness_nonzero f p hp contains x with ⟨y, hy, he⟩ | h
+  · exact Or.inl ⟨y, hy.imp id And.right, he⟩
+  · exact Or.inr h
+
 
 #print axioms polynomial_sign_witness
 

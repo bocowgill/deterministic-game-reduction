@@ -121,9 +121,8 @@ Sampling the decreasing discounts proves eventual monotonicity of each
 coordinate. `robust_offpath_of_elimination` joins this implication to
 the table-game proof for both the original and augmented games.
 
-The remaining algebraic obligation is `UnaryPolynomialElimination`.
-The input may contain nested real quantifiers and arbitrary real payoff
-and transition parameters. The root-witness lemma reduces testing an
+The input to `unaryPolynomialElimination` may contain nested real
+quantifiers and arbitrary real payoff and transition parameters. The root-witness lemma reduces testing an
 existential sign vector in one variable to a zero of a carrier polynomial
 or its derivative, or a tail sign vector. Lean recovers the exact count of each sign vector on a given finite
 root set from the Tarski queries of products with exponents zero, one,
@@ -132,11 +131,19 @@ the square of the actual leading coefficient of the specialized divisor.
 Lean checks specialization, strict degree decrease, and positive scaling.
 A finite set of parameter-polynomial tests covers every possible divisor
 degree at each step. Agreement on those signs forces agreement on the
-complete chain's two tail sign lists. Given the scalar Sturm–Tarski
-identity for this chain, Lean derives uniform determination of each
-Tarski query. The remaining work is to connect the upstream scalar
-identity to this chain and assemble the one-coordinate projections.
-[Sign counts](DeterministicGame/PolynomialSignCounts.lean) · [Symbolic chains](DeterministicGame/ParametricSturmChain.lean) · [TauCeti scalar theorem](https://github.com/TauCetiProject/TauCeti/blob/1c497c347f615b3087cb605f8cf743e591376105/TauCeti/Algebra/Polynomial/Sturm/Infinity.lean#L180)
+complete chain's two tail sign lists.
+The scalar adapter realizes those coefficients as a signed remainder chain
+with positive recurrence multipliers, the correct seed, and terminal
+divisibility. TauCeti's whole-line identity then determines each Tarski
+query. To transfer a sign profile at a parameter point, take the product
+of the specialized nonzero polynomials. Its roots, the roots of its
+derivative when the derivative is nonzero, and the simultaneous tails
+cover every possible sign vector. Agreement on the finite parameter tests
+preserves the set of nonzero factors, the carrier degree and all root
+queries. Boolean operations and iterated one-variable projection give
+elimination of arbitrary finite real blocks. With one free variable the
+resulting tests are ordinary polynomial signs.
+[Sign profiles](DeterministicGame/ParametricProfiles.lean) · [Projection](DeterministicGame/PolynomialProjection.lean) · [Unary result](DeterministicGame/UnaryElimination.lean) · [Upstream provenance](SturmTarskiBackport/README.md)
 
 ### Adaptive extraction
 
@@ -237,14 +244,32 @@ quadratic estimates using one set of coefficients at all nodes. Given a
 positive margin from a single initial state at one strictly positive
 row tolerance, this contradicts adaptive witnesses.
 
-The full reduction theorem in Lean takes two named premises.
-`UnaryPolynomialElimination` supplies the common augmented minmax limits.
-`RobustCertificateExistence` supplies the positive adaptive certificate
-from failure in the nominal game. The outstanding game-theoretic work is
-to formalize nominal uniform continuations and blame-based timeout
-punishment, obtain the nominal smooth lower certificate, and prove its
-local patch-rank and Taylor estimates for the actual row transport.
-[Certificate statements and verified assembly](DeterministicGame/RegionalCertificates.lean)
+The nominal price is the infimum of costs of finite trees in the upper
+orthant above each statewise floor. Lean proves nonnegativity of each
+tree's cost. Concatenating finite approximants at each successor proves
+its Bellman inequality. A common upward shift preserves every pure
+deviation comparison and the running charge, and subtracting the sum of
+the shifts preserves the two terminal inequalities. These facts supply
+the pointwise input for the smoothing step. [Nominal tree price](DeterministicGame/NominalTreePrice.lean)
+
+The full reduction theorem now takes only `RobustCertificateExistence`
+as a premise. Unary elimination supplies the common augmented minmax
+limits. The remaining work is to implement low-cost nominal trees by
+uniform regional continuations and blame-based timeout punishment, so
+nonexistence gives a positive nominal price. The proof must then smooth
+that price and establish the class rank and Taylor estimates for the
+actual row transport. [Conditional reduction](DeterministicGame/UnaryElimination.lean) · [Regional certificate](DeterministicGame/RegionalCertificates.lean)
+
+For finite timeout identification, the two single-override path masses
+multiply to the honest mass times the double-override mass. This formula
+also holds at null honest leaves. Lean verifies the pairwise overlap
+bound, applies finite minimax, and rounds the resulting statistical rule
+to a deterministic label. The unseen deviator may choose any alternative
+in the finite adversary space. The theorem takes the leaf laws and their
+factorization as inputs. The nominal implementation still needs the
+stochastic-game history-law instantiation, including the finite
+pure-plan representation of behavioral deviations.
+[Finite timeout labels](DeterministicGame/FiniteTimeoutLabel.lean)
 
 The relevant established paper results for implementation are the uniform
 upper minmax and finite-action identification theorems. [Neyman, §1.1 and

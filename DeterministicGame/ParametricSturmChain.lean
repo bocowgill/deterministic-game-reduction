@@ -1,6 +1,7 @@
 module
 
 public import DeterministicGame.ParametricRemainder
+public import Mathlib.Data.List.Destutter
 
 /-! # Finite sign tests for symbolic signed remainder chains -/
 
@@ -16,7 +17,7 @@ noncomputable def tailSigns (p : ℝ[X]) : SignType × SignType :=
   (((-1 : SignType) ^ p.natDegree) * SignType.sign p.leadingCoeff,
     SignType.sign p.leadingCoeff)
 
-private theorem same_degree_and_signs {p q : ℝ[X]} {B : ℕ}
+theorem same_degree_and_signs {p q : ℝ[X]} {B : ℕ}
     (hp : p.natDegree ≤ B) (hq : q.natDegree ≤ B)
     (agree : ∀ i ≤ B, SignType.sign (p.coeff i) = SignType.sign (q.coeff i)) :
     (p = 0 ↔ q = 0) ∧ p.natDegree = q.natDegree ∧ tailSigns p = tailSigns q := by
@@ -128,8 +129,7 @@ theorem chainSigns_eq_of_tests {A : Type} (B fuel : ℕ)
 
 /-- Count changes between successive nonzero signs. -/
 def variation (sgns : List SignType) : ℕ :=
-  let nonzero := sgns.filter (· != 0)
-  (List.zipWith (fun a b ↦ if a = b then 0 else 1) nonzero nonzero.tail).sum
+  ((sgns.filter (· ≠ 0)).destutter (· ≠ ·)).length - 1
 
 /-- The scalar Sturm–Tarski identity needed by the parameter argument, for
 the specific positively scaled chain used here. -/
