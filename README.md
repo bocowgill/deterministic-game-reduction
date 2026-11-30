@@ -1,6 +1,6 @@
 # Reduction to deterministic stochastic games
 
-This is a work-in-progress Lean formalization for review. The target is the equivalence between uniform Nash payoff existence in all finite stochastic games, in games with deterministic transitions, and in deterministic games that award one unit prize per date.
+Lean proves that universal uniform Nash payoff existence for finite games with deterministic transitions is equivalent to universal existence for deterministic games that award one unit prize per date. The reduction from arbitrary stochastic transitions to deterministic transitions remains in development.
 
 Each player independently randomizes at public state-action histories. One profile per accuracy must work from all initial states, against every unilateral behavioral deviation, and at every sufficiently large finite horizon. A single payoff vector must serve all accuracies. [Formal Conjectures #7957](https://github.com/google-deepmind/formal-conjectures/issues/7957) · [Lean target](DeterministicGame/Target.lean)
 
@@ -16,14 +16,15 @@ Working paper forthcoming. OpenAI Codex helped with the Lean formalization.
 - A source public history embeds into the prize game, including histories that are null under a given profile. The encoding commutes with appending a full block. Projecting a lifted unilateral deviation recovers the original deviation, and the joint product probabilities agree at a decision date. [Public-history correspondence](DeterministicGame/BlockHistories.lean)
 - Each turn marginal follows the original stochastic game's kernel, and finite-horizon average payoffs equal the sum of integrals against those marginals. [Trajectory identities](DeterministicGame/FiniteTrajectory.lean) · [Prizes along an encoded block](DeterministicGame/BlockTurns.lean)
 
+## Complete prize equivalence
+
+For every independently randomized profile in the encoded prize game, the expected payoff at a complete-block horizon equals the original expected integer entitlement divided by the number of microdates. This holds for profiles formed by lifting any source deviation. A uniform approximation bound for real rewards and compactness of the finite payoff cube remove rounding and recover one payoff vector for all accuracies. [Complete-block payoff theorem](DeterministicGame/BlockPayoffs.lean) · [Prize equivalence in Lean](DeterministicGame/Rounding.lean)
+
 ## Open proof obligations
 
-The two implications from a larger game class to a smaller one are proved. The converse implications remain open in the Lean development. In particular, the two blocks of formal verification above have yet to be assembled into the expected-payoff equality across a whole block. [Proof map](PROOF.md)
+The implication from universal deterministic-transition existence to universal finite stochastic-game existence remains open in Lean. Connect the scored simulator to the actual expected averages, then prove the adaptive transition extraction theorem. The extraction uses robust independent upper minmax bounds at all histories, conditional occupation extraction, finite stopping certificates, and transport of the Bellman inequalities over history-dependent rows. [Proof map](PROOF.md)
 
-1. Complete the expected-payoff correspondence between the original and prize games. In particular, match the laws at decision dates for an arbitrary profile and for every unilateral override. Use the uniform perturbation and compactness lemmas to pass from integer ticket allocations to real rewards.
-2. Connect the finite-tree audit to the expected averages of the deterministic simulator. Then prove the adaptive transition extraction theorem. It requires robust independent-opponent minmax bounds at all histories, conditional occupation extraction, finite stopping certificates, and transport of their Bellman inequalities across history-dependent transition rules.
-
-The review snapshot records the verified components and the exact target. A Palomar submission of the full result requires proved versions of both converse implications and a matching Challenge and Solution comparison.
+A Palomar package for the full reduction requires this remaining implication and a matching Challenge and Solution comparison.
 
 ## Local verification
 

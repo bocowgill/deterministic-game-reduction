@@ -21,20 +21,16 @@ remaining dates every player has a unique action. The state records the
 original joint action and the date within the block, then follows the original
 deterministic successor at the end of that block.
 
-Lean verifies the ticket totals, the state construction, the history
-correspondence, the lift of every unilateral deviation and equality of the
-independent action masses at a decision. To finish this implication, prove
-that the encoded marginal at date $kD+j$ is the pushforward of the source
-marginal at date $k$ under the map for phase $j$. Advance a forced padding
-date by its point-mass transition. At the last date of a block, append the
-deterministic source successor and use equality of the next decision masses.
-Sum the expected rewards over the $D$ phases. This gives exact agreement
-with the rounded source reward at complete-block horizons. The finite-horizon
-error from rounding is at most $1/D$ for every profile and every deviation.
-Use arbitrarily fine blocks and the compactness lemma to fix the payoff
-vector before selecting the approximation tolerance. The bounds only use
-complete blocks in the prize game, so they apply to every sufficiently large
-integer horizon in the original game.
+Lean verifies the state construction, history correspondence, and lift of
+every unilateral deviation. It proves that the encoded marginal at date
+$kD+j$ is the pushforward of the source marginal at date $k$ under the
+phase-$j$ turn map. The block sum of the expected prize rewards therefore
+agrees with the expected rounded source reward. This applies to full blocks
+in the encoded game and every sufficiently large integer horizon in the
+source game. The uniform error is at most $1/D$ in normalized units for
+every profile and deviation. Compactness fixes one limiting payoff vector
+before selecting an approximation tolerance. The resulting theorem is
+`DeterministicGame.deterministic_iff_unit_prize`.
 
 ## Arbitrary stochastic transitions from deterministic transitions
 
