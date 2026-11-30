@@ -53,6 +53,14 @@ bound. The row rules and actual independent strategies are fixed before
 quantifying over the relevant unbounded horizons. The nominal conclusion
 must satisfy the full uniform Nash payoff definition.
 
+The adaptive row model now has a compiled transition-support theorem and a
+fresh-start law at every feasible public history. A finite convex catalog
+of admissible rows gives a single table action space at a physical state.
+Independent choices across its entries recover every admissible array in
+expectation. The tree weight comparison checks the effect of a common
+relative row perturbation once stationary probabilities are expressed in
+normalized tree weights.
+
 The likelihood-ratio module verifies the exact one-step ceiling transport.
 It preserves the honest charge and every unilateral comparison, even for a
 joint action that has zero honest mass. The remaining global proof needs the
