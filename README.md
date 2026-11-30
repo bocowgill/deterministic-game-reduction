@@ -1,14 +1,23 @@
-# Reducing the uniform Nash equilibrium question to deterministic games
+# Uniform Nash equilibrium payoff existence in finite stochastic games
 
-**To settle uniform Nash equilibrium payoff existence for all finite stochastic games, it suffices to settle it for games with deterministic transitions and exactly one unit prize per stage.** Any counterexample gives a deterministic simulator that also lacks a uniform Nash equilibrium payoff and has one extra strategic player. The existence question remains open. [Main theorem](DeterministicGame/DeterministicReduction.lean) · [Proof notes](PROOF.md) · [Formal Conjectures #7957](https://github.com/google-deepmind/formal-conjectures/issues/7957)
+**A reduction to deterministic transitions and one unit prize per stage**
+
+Does every finite stochastic game with simultaneous moves and public monitoring admit a uniform Nash equilibrium payoff? The question asks whether one can choose a payoff vector and approximate it by Nash play with a single strategy profile per accuracy, valid at every sufficiently long finite horizon. General multiplayer existence remains open. [Neyman (2026), §3.6](https://arxiv.org/html/2611.01151v1#S3.SS6) · [Formal Conjectures #7957](https://github.com/google-deepmind/formal-conjectures/issues/7957)
 
 **Working paper forthcoming.** OpenAI Codex helped formalize the result in Lean.
 
-## The games and the result
+## Model and solution concept
 
-At every stage, the players choose actions simultaneously and independently randomize conditional on the public history of states and actions. In a game with deterministic transitions, the current state and the chosen actions determine the next state. In the unit-prize class, at each stage one player receives 1 and every other player receives 0.
+There are finitely many players, states, and available actions at each state. At stage $`t`$, players observe the current state $`s_t`$ and simultaneously choose actions. The joint action $`a_t`$ and the state determine each player's stage payoff $`g_i(s_t,a_t)`$ and the distribution of the next state. Realized actions and states are public. Each player can condition their mixed action on the entire feasible public history. Randomization is independent across players conditional on that history.
 
-A uniform Nash equilibrium payoff is a single vector $`v`$ with a payoff $`v_i(s)`$ for each player and initial state. For every tolerance $`\varepsilon>0`$, one profile $`\sigma^\varepsilon`$ and one threshold $`H\ge 1`$ must satisfy the following inequalities for every initial state $`s`$, player $`i`$, horizon $`N\ge H`$, and unilateral behavioral deviation $`\tau_i`$. Here $`\gamma_i^N`$ is the expected average payoff over the first $`N`$ stages.
+For a strategy profile $`\sigma`$ and initial state $`s`$, let
+
+```math
+\gamma_i^N(s,\sigma)
+=\mathbb{E}_{s,\sigma}\!\left[\frac{1}{N}\sum_{t=1}^{N}g_i(s_t,a_t)\right].
+```
+
+A vector $`v=(v_i(s))_{i,s}`$ is a **uniform Nash equilibrium payoff** if, for every $`\varepsilon>0`$, there are one behavioral profile $`\sigma^\varepsilon`$ and one integer $`N_\varepsilon\ge1`$ such that for every initial state $`s`$, player $`i`$, horizon $`N\ge N_\varepsilon`$, and unilateral behavioral deviation $`\tau_i`$,
 
 ```math
 \left|\gamma_i^N(s,\sigma^\varepsilon)-v_i(s)\right|\le\varepsilon,
@@ -17,25 +26,33 @@ A uniform Nash equilibrium payoff is a single vector $`v`$ with a payoff $`v_i(s
 \le\gamma_i^N(s,\sigma^\varepsilon)+\varepsilon.
 ```
 
-The theorem preserves this definition for all three game classes and allows every unilateral behavioral deviation on feasible public histories. [Game and payoff definitions](FormalConjecturesForMathlib/GameTheory/StochasticGame/Equilibrium.lean) · [Lean statement](DeterministicGame/Target.lean)
+The vector is fixed before accuracy is chosen. The profile and threshold are fixed before the horizon and deviation are chosen. The Nash comparison is evaluated from each initial state and permits deviations on every feasible public history. [Lean model and payoff definition](FormalConjecturesForMathlib/GameTheory/StochasticGame/Equilibrium.lean)
+
+## Reduction theorem
+
+The following universal existence statements are equivalent.
+
+1. Every finite stochastic game in this model has a uniform Nash equilibrium payoff.
+2. Every such game with **deterministic transitions** has a uniform Nash equilibrium payoff. The current state and joint action determine the next state with probability one.
+3. Every such game with deterministic transitions and **one unit prize per stage** has a uniform Nash equilibrium payoff. For every state and joint action, one player receives 1 and everyone else receives 0.
+
+All three assertions use the full class of independently randomized behavioral strategies. The first reduction also gives a game-specific implication. If a finite stochastic game lacks a uniform Nash equilibrium payoff, a deterministic simulator of that game with exactly one additional strategic player also lacks one. [Precise statement](DeterministicGame/Target.lean) · [Reduction and counterexample transfer](DeterministicGame/DeterministicReduction.lean)
 
 ## Proof outline
 
-1. **Simulate the transitions.** An additional player names a successor after the original players choose their actions. The original players can challenge a biased successor distribution. Equilibria of these simulators yield, for each accuracy, one profile and one slightly perturbed transition rule with small unilateral gains at arbitrarily large horizons. [Simulator and comparison](DeterministicGame/AuditSimulation.lean)
-2. **Recover the original transitions.** If the original game has no uniform Nash equilibrium payoff, a positive lower bound on the cost of finite stopping plans persists under sufficiently small relative transition changes, even when those changes depend on the public history. This contradicts the arbitrarily low costs implied by the simulator witnesses. [Fixed-tolerance estimate](DeterministicGame/TransportCertificate.lean) · [Adaptive transfer](DeterministicGame/DeterministicReduction.lean)
-3. **Encode one prize per stage.** Replace each stage of a deterministic game with a block of unit prizes. At complete-block horizons, the encoded rewards agree with the rounded and rescaled original rewards. Uniform error bounds and compactness remove the rounding. [Block payoff correspondence](DeterministicGame/BlockPayoffs.lean) · [Unit-prize equivalence](DeterministicGame/Rounding.lean)
+1. **Simulate chance moves with a strategic player.** After the original players choose their actions, the added player names a legal successor. At the same time, the original players choose whether to challenge the successor distribution, before seeing the named state. Sampling from the prescribed distribution gives zero expected audit score. A biased distribution gives the original players a profitable challenge at sufficiently high audit stakes. Uniform equilibria in these simulators yield profiles with arbitrarily small unilateral gains at arbitrarily large horizons under slightly perturbed transition laws. At any given accuracy and perturbation tolerance, the profile and the perturbed law are fixed before the horizons are chosen. [Simulator and payoff comparison](DeterministicGame/AuditSimulation.lean)
+2. **Transfer the existence implication to the original game.** The simulator witnesses give finite public stopping plans with arbitrarily small cost. The cost includes the probability of timing out and the gap between deviation payoff bounds and prescribed expected payoffs. Failure of uniform equilibrium payoff existence in the original game gives a positive lower bound on this cost. The proof preserves a positive lower bound at one fixed relative transition tolerance, even when the perturbed probabilities vary with the public history and the plans have arbitrary depth. The two bounds contradict each other. [Stopping costs](DeterministicGame/AdaptiveSmallTrees.lean) · [Positive lower bound under perturbations](DeterministicGame/TransportCertificate.lean)
+3. **Encode stage rewards as a sequence of unit prizes.** Normalize the original rewards and approximate them by integer prize counts. Each block begins with an original decision and continues with forced moves. Every stage awards a unit prize, with any residual prizes going to a passive player. At complete-block horizons, the expected rewards reproduce the rounded payoffs, including under lifted unilateral deviations. Uniform approximation and compactness recover a single payoff vector for the original game. [Block payoff correspondence](DeterministicGame/BlockPayoffs.lean) · [Unit-prize equivalence](DeterministicGame/Rounding.lean)
 
 ## Lean formalization
 
-`DeterministicGame.fullReduction` proves that universal existence is equivalent across the unrestricted, deterministic-transition, and deterministic unit-prize classes. The separate theorem `DeterministicGame.exists_deterministic_simulator_counterexample` establishes the counterexample transfer with one extra strategic player. Both depend transitively only on `propext`, `Classical.choice`, and `Quot.sound`. [Theorems](DeterministicGame/DeterministicReduction.lean) · [Proof notes and dependencies](PROOF.md)
+The main declaration is `DeterministicGame.fullReduction`. The declaration `DeterministicGame.exists_deterministic_simulator_counterexample` gives the counterexample implication for an individual game. The detailed proof notes trace the dependencies, including the uniform minmax punishments, the monitored strategies for closed regions, and the fixed-tolerance estimates. [Lean theorems](DeterministicGame/DeterministicReduction.lean) · [Proof notes](PROOF.md)
 
-## Local verification
-
-All 171 Lean modules passed a serial replay with warnings treated as errors. The project pins Lean 4.33.1 and Mathlib commit `0df444a360eaa60ab8c11dca51a86af692955474`. Run these commands from the project root with Elan installed.
+All 171 Lean modules passed a serial replay with warnings treated as errors. The two declarations depend transitively only on `propext`, `Classical.choice`, and `Quot.sound`. The project pins Lean 4.33.1 and Mathlib commit `0df444a360eaa60ab8c11dca51a86af692955474`. To build from the project root with Elan installed, run
 
 ```sh
 lake exe cache get
 lake --wfail build DeterministicGame
 ```
 
-The vendored game definitions match the frozen Formal Conjectures source and retain Apache-2.0. The Sturm–Tarski backport retains its upstream Apache-2.0 license. The license for new material is pending review. [Frozen Formal Conjectures source](https://github.com/google-deepmind/formal-conjectures/commit/326cddb8eee07ae19c82d4adee81af8288eac55b) · [Vendored license](FormalConjecturesForMathlib/LICENSE) · [Sturm–Tarski backport](SturmTarskiBackport/README.md)
+The vendored game definitions and Sturm–Tarski backport retain their original Apache-2.0 licenses. The license for new material is pending review. [Frozen Formal Conjectures source](https://github.com/google-deepmind/formal-conjectures/commit/326cddb8eee07ae19c82d4adee81af8288eac55b) · [Vendored license](FormalConjecturesForMathlib/LICENSE) · [Sturm–Tarski provenance](SturmTarskiBackport/README.md)
