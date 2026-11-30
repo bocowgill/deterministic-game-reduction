@@ -114,7 +114,8 @@ theorem recordedHistoryInfo_le_turn (n : ℕ) :
     (measurable_pi_apply t)
   exact ⟨ev ⁻¹' A, hev hA, rfl⟩
 
-private theorem actionKernel_ae_history (k : G.History) :
+/-- Drawing the independent current actions leaves the input record fixed. -/
+theorem actionKernel_ae_history (k : G.History) :
     ∀ᵐ y ∂actionKernel σ k, y.1 = k := by
   have hf : Measurable (fun y : G.Turn ↦ y.1) := measurable_of_countable _
   have hmap : (actionKernel σ k).map (fun y : G.Turn ↦ y.1) = Measure.dirac k := by

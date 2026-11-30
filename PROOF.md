@@ -43,15 +43,30 @@ the successor and obtains a uniformly favorable challenge for high enough
 stakes. All modeled transitions themselves are deterministic given the
 augmented action tuple.
 
-The finite-tree audit checks the signed scores, one-step deviation
-domination and weighted incidence estimate. The missing assembly is the
-expected-payoff comparison in the simulator over all sufficiently long
-horizons, together with the adaptive transition extraction theorem. The
-extraction statement must allow the rows to change at every public history
-while preserving the original transition support and a fixed relative-error
-bound. The row rules and actual independent strategies are fixed before
-quantifying over the relevant unbounded horizons. The nominal conclusion
-must satisfy the full uniform Nash payoff definition.
+Lean constructs the actual finite deterministic game and its independent
+behavioral laws. Every feasible physical history embeds in the simulator,
+including histories a unilateral deviator can reach with positive probability
+when the honest profile never reaches them. A two-date block has the same
+average reward as its physical decision stage, until an audit settles.
+Settlement changes only the rounds remaining after the audit.
+
+The proof weights each first test and first inadmissible row by the fraction
+of those remaining rounds. Truthful selection and abstention bound the
+first-test weight. A signed challenge at the first inadmissible row, even
+when simultaneous with a test by another player, bounds that row's weight.
+The honest comparison couples the two processes up to the first test or bad
+row. A lifted deviator independently follows its requested physical strategy
+and uses a signed test at a bad row. Its expected continuation is at least
+the corrected-game continuation, including after histories that the deviator
+alone reaches. The result holds at each even horizon with a constant
+independent of the horizon and profile.
+
+`TransitionSimulation.adaptiveWitnesses_of_all_simulators` obtains the exact
+adaptive hypothesis. The row rules and independent strategy prescriptions
+are fixed before the unbounded horizon sequence. The substantive remaining
+implication is `AdaptiveExtraction`, which concludes nominal uniform payoff
+existence. `ReductionAssembly.lean` assembles statewise witnesses with a
+common threshold over the finite set of starts. [Actual finite comparison](DeterministicGame/AuditSimulation.lean)
 
 ### Off-path floor
 
@@ -140,30 +155,88 @@ independent joint action. Successive records are coherent almost surely,
 so the latest record and the entire pre-action record prefix give the
 same conditional expectations under the original law.
 
-Lévy's conditional Borel–Cantelli theorem gives the pre-action crossing
-criterion simultaneously on the finitely many cuts. Outward hazard from
-the recurrent state set is summable. Total crossing hazard diverges
-across every nontrivial internal cut. At arbitrarily late dates the
-crossing probability is positive and the leakage-to-crossing ratio is
-arbitrarily small. This provides the required dates for the closed
-support rectangle argument. The limit prescriptions and the associated
-continuation caps still need to be constructed in Lean.
+Lévy's conditional Borel–Cantelli theorem gives summable outward hazard
+from the recurrent set and divergent total crossing hazard across every
+nontrivial internal cut. Choose arbitrarily late dates with positive
+crossing and vanishing leakage-to-crossing ratio, then select a constant
+state and joint tuple along a subsequence. A maximal crossing contribution
+bounds the ratio of leakage to that tuple's product weight. If a tuple in
+the rectangle spanned by the limiting support and the crossing tuple had
+positive outward nominal mass, its weight would produce leakage bounded
+below by a fixed multiple of the crossing tuple's weight. This contradicts
+the ratio limit. Adding small positive probability to each coordinate of
+the crossing tuple therefore yields exact closure, positive crossing, and
+all cap comparisons up to arbitrarily small slack.
 
-The cylinder approximation also proves flow balance on any measurable
-trajectory event. Given a fixed event, the integrated empirical
-frequency of each state and the integrated empirical probability of
-entering it under the actual rows on realized joint actions differ by a
-quantity tending to zero. The result is in expectation on the event.
-It uses the conditional means under the original law, and dividing by a
-positive event probability gives the corresponding conditional mean.
-It remains to identify the product occupations and reward and cap
-limits on recurrent cells, then use posteriors to select good leaves.
+Cylinder approximation proves empirical state flow balance and identifies
+conditional rewards on every measurable event along the shared horizons.
+The conditional means always use the independent action law and adaptive
+rows of the original measure. Recording flow differences, rewards and
+nonnegative excess in a finite feature vector gives a compact convex
+hull. The excess counts times outside the region, leakage and violations
+of the cap comparisons. It tends to zero in expectation on the cell. A
+finite convex representation at zero excess gives positive weights only
+to exactly closed admissible modes that meet every cap. The resulting
+weighted rewards equal the conditional honest payoff.
 
-The likelihood-ratio proof transports one-step ceiling comparisons.
-The old potential's common value cancels by normalization of the two
-rows. Under local Taylor and cut estimates, the remaining error is
-controlled by cut mass and squared continuation displacement.
-`CertificateTree.corrected_root_le_cost` telescopes a common rank and
-quadratic correction through a tree of arbitrary depth. The regional
-payoff sets, terminal implementation, uniform local estimates, and
-application of the nominal certificate remain proof obligations.
+Use countably many rational bins for the limiting honest and deviation
+accounts, indexed also by the recurrent state set. Almost every path lies
+in a positive-probability bin. The balanced modes produce the honest
+cell payoff, and the cut witnesses with arbitrarily small slack put that
+pair in the closed regional menu. On almost every path the current record
+eventually has its state in the recurrent region, and its accounts are close
+to those bin values. Existence of a nearby good menu option is a test of the
+current record alone. Thus at a sufficiently late fixed date the honest
+probability of failing the test is small. Each unselected feasible history
+gets a timeout. A history that passes the test gets separate honest and
+deviation values, including at a record of zero honest probability. The canonical honest
+fold gives exactly the expectation of the terminal variable and hence the
+probability of timeout. The adaptive witness yields arbitrarily small
+nonnegative finite-tree costs at each fixed positive tolerance, conditional
+on the common augmented minmax limits. [Adaptive small-cost trees](DeterministicGame/AdaptiveSmallTrees.lean)
+
+### Menu stability and the final certificate
+
+Lean checks the convergence of both components of nearby regional options
+after allowing a strictly larger nominal payoff box. Carathéodory bounds
+the number of occupied modes uniformly. Compactness then preserves balance,
+rewards and cap comparisons in the limit. A limiting crossing probability
+can vanish. To transfer a cut, keep a late finite-index product and replace
+its table by the nominal rows. The relative bounds preserve exact closure
+and positive crossing. Compactness and continuity give the cap slack.
+The menu closures and finite number of regions yield uniform approximation
+across regions. [Regional stability](DeterministicGame/RegionalStability.lean)
+
+The certificate uses the larger menus directly, with an honest payoff $b$
+and an upper deviation bound $d$ at a good leaf. The charge at ceiling $w$
+is $\sum_i(w_i-b_i)$ with $w\ge d$. This also accommodates nominal
+implementation by a regional controller that targets $b$ and bounds replies
+by $d$. The correction and telescoping use the same terminal inequality.
+
+Lean also checks that the likelihood-ratio transport keeps each legal
+child ceiling in the enlarged nominal box and above its nominal floor.
+It checks the shifted leaf inequalities from the floor and menu proximity,
+the exact quadratic drift in the adaptive successor law, the rank's
+base-price perturbation estimate, and a radial Taylor estimate given a
+bound on derivative differences. The patch-class construction and the
+derivative bounds for the actual smoothed certificate remain open in Lean.
+[Transport estimates](DeterministicGame/RegionalAnalytic.lean)
+
+Lean verifies that a regional certificate bounds the adaptive cost at
+the canonical ceilings. It combines the transport error, rank and
+quadratic estimates using one set of coefficients at all nodes. Given a
+positive margin from a single initial state at one strictly positive
+row tolerance, this contradicts adaptive witnesses.
+
+The full reduction theorem in Lean takes two named premises.
+`UnaryPolynomialElimination` supplies the common augmented minmax limits.
+`RobustCertificateExistence` supplies the positive adaptive certificate
+from failure in the nominal game. The outstanding game-theoretic work is
+to formalize nominal uniform continuations and blame-based timeout
+punishment, obtain the nominal smooth lower certificate, and prove its
+local patch-rank and Taylor estimates for the actual row transport.
+[Certificate statements and verified assembly](DeterministicGame/RegionalCertificates.lean)
+
+The relevant established paper results for implementation are the uniform
+upper minmax and finite-action identification theorems. [Neyman, §1.1 and
+Corollary 1](https://ratio.huji.ac.il/files/dp295.pdf) · [Alon et al., Theorem 2.6](https://web.math.princeton.edu/~nalon/PDFS/blamej.pdf)

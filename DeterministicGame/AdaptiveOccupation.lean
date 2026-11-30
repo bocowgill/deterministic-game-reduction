@@ -17,7 +17,7 @@ noncomputable section
 variable {I S : Type} {G : Game I S} [Fintype I] [Fintype S]
 variable {θ : ℝ≥0∞}
 
-private theorem measurable_cylinder_eventually {X : ℕ → Type*}
+theorem measurable_cylinder_eventually {X : ℕ → Type*}
     [∀ n, MeasurableSpace (X n)] (A : Set (∀ n, X n)) (hA : A ∈ measurableCylinders X) :
     ∀ᶠ n in atTop, MeasurableSet[Filtration.piLE (X := X) n] A := by
   obtain ⟨s, B, hB, rfl⟩ := (mem_measurableCylinders A).mp hA

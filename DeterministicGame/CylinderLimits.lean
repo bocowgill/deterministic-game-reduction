@@ -193,4 +193,48 @@ theorem tendsto_event_average_sub {X : ℕ → Type*} [∀ n, MeasurableSpace (X
 
 #print axioms tendsto_event_average_sub
 
+/-- Cylinder tests identify the limiting integral on every event for
+uniformly bounded real observables. -/
+theorem tendsto_setIntegral_of_cylinders_of_bound {I ι : Type*} {X : I → Type*}
+    [∀ i, MeasurableSpace (X i)] {μ : Measure (∀ i, X i)} [IsFiniteMeasure μ]
+    {l : Filter ι} (f : ι → (∀ i, X i) → ℝ) (g : (∀ i, X i) → ℝ) (B : ℝ)
+    (hf : ∀ n, Measurable (f n)) (hg : Measurable g)
+    (bf : ∀ n x, |f n x| ≤ B) (bg : ∀ x, |g x| ≤ B)
+    (tests : ∀ s ∈ measurableCylinders X,
+      Tendsto (fun n ↦ ∫ x in s, f n x ∂μ) l (𝓝 (∫ x in s, g x ∂μ)))
+    (E : Set (∀ i, X i)) (hE : MeasurableSet E) :
+    Tendsto (fun n ↦ ∫ x in E, f n x ∂μ) l (𝓝 (∫ x in E, g x ∂μ)) := by
+  let C := max 1 B
+  have hC : 0 < C := zero_lt_one.trans_le (le_max_left _ _)
+  have hBC : B ≤ C := le_max_right _ _
+  let u (r : (∀ i, X i) → ℝ) (x : ∀ i, X i) : ℝ := (r x + C) / (2*C)
+  have hm (r : (∀ i, X i) → ℝ) (hr : Measurable r) : Measurable (u r) :=
+    (hr.add_const _).div_const _
+  have hu (r : (∀ i, X i) → ℝ) (br : ∀ x, |r x| ≤ B) (x : ∀ i, X i) :
+      u r x ∈ Icc (0 : ℝ) 1 := by
+    have hb := abs_le.mp ((br x).trans hBC)
+    change 0 ≤ (r x + C) / (2*C) ∧ (r x + C) / (2*C) ≤ 1
+    exact ⟨div_nonneg (by linarith only [hb.1]) (by positivity),
+      (div_le_iff₀ (by positivity)).2 (by linarith only [hb.2])⟩
+  have hi (s : Set (∀ i, X i)) (r : (∀ i, X i) → ℝ) (hr : Measurable r)
+      (br : ∀ x, |r x| ≤ B) :
+      (∫ x in s, u r x ∂μ) = ((∫ x in s, r x ∂μ) + ∫ _ in s, C ∂μ) / (2*C) := by
+    unfold u
+    rw [integral_div]
+    congr 1
+    exact integral_add
+      (Integrable.of_bound hr.aestronglyMeasurable B (ae_of_all _ fun x ↦ br x))
+      (integrable_const C)
+  have ht := tendsto_setIntegral_of_cylinders (μ := μ) (fun n ↦ u (f n)) (u g)
+    (fun n ↦ hm _ (hf n)) (hm _ hg) (fun n ↦ hu _ (bf n)) (hu _ bg)
+    (fun s hs ↦ by
+      simp only [hi _ _ (hf _) (bf _), hi _ _ hg bg]
+      exact ((tests s hs).add_const _).div_const _) E hE
+  have ht' := (ht.const_mul (2*C)).sub_const (∫ _ in E, C ∂μ)
+  simp only [hi _ _ (hf _) (bf _), hi _ _ hg bg] at ht'
+  have hc : 2*C ≠ 0 := by positivity
+  simpa only [mul_div_cancel₀ _ hc, add_sub_cancel_right] using ht'
+
+#print axioms tendsto_setIntegral_of_cylinders_of_bound
+
 end DeterministicGame

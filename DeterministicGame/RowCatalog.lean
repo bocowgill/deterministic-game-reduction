@@ -38,7 +38,7 @@ private theorem rowBox_convex (lo hi : A → ℝ) : Convex ℝ (rowBox lo hi) :=
     simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hx'.2, hy'.2, mul_one]
     exact hab
 
-private theorem rowBox_compact (lo hi : A → ℝ) : IsCompact (rowBox lo hi) := by
+theorem rowBox_compact (lo hi : A → ℝ) : IsCompact (rowBox lo hi) := by
   have hp : IsCompact (Set.pi Set.univ fun i ↦ Set.Icc (lo i) (hi i)) :=
     isCompact_univ_pi fun _ ↦ isCompact_Icc
   have hc : IsClosed {x : A → ℝ | ∑ i, x i = 1} :=

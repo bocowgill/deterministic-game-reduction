@@ -1,6 +1,6 @@
 # Reduction to deterministic stochastic games
 
-Lean proves that universal uniform Nash payoff existence for finite games with deterministic transitions is equivalent to universal existence for deterministic games that award one unit prize per date. The reduction from arbitrary stochastic transitions to deterministic transitions remains in development.
+Lean proves that universal uniform Nash payoff existence for finite games with deterministic transitions is equivalent to universal existence for deterministic games that award one unit prize per date. For arbitrary stochastic transitions, Lean verifies the deterministic simulator with one extra strategic player. Its equilibria yield adaptive witnesses, which give arbitrarily small finite-tree costs when the augmented discounted and finite-horizon minmax limits agree. The final transfer into the nominal game remains conditional.
 
 Each player independently randomizes at public state-action histories. One profile per accuracy must work from all initial states, against every unilateral behavioral deviation, and at every sufficiently large finite horizon. A single payoff vector must serve all accuracies. [Formal Conjectures #7957](https://github.com/google-deepmind/formal-conjectures/issues/7957) · [Lean target](DeterministicGame/Target.lean)
 
@@ -11,14 +11,16 @@ Working paper forthcoming. OpenAI Codex helped with the Lean formalization.
 - The scored audit of a transition row has zero expected score under truthful sampling. A biased row admits a profitable challenge. A finite-tree accounting identity bounds the weighted incidence of testing. [Transition audit](DeterministicGame/TransitionAudit.lean)
 - The continuation-ceiling transport preserves the conditional expectation under every action law, including an arbitrary unilateral override. [Likelihood-ratio transport](DeterministicGame/LikelihoodTransport.lean)
 - Integer tickets and a passive residual claimant give exact prize totals and durations. The encoded game has deterministic transitions, exactly one recipient per date, and forced actions between decision dates. [Prize blocks](DeterministicGame/PrizeBlocks.lean) · [Encoded game](DeterministicGame/UnitPrizeGame.lean)
-- The uniform-payoff transfer lemmas treat exact preservation at full blocks, uniform payoff perturbations, and extraction of a single target by compactness. The full-block transfer takes the concrete expected-payoff identities as hypotheses. [Uniform payoff transfer](DeterministicGame/UniformTransfer.lean)
-
 - A source public history embeds into the prize game, including histories that are null under a given profile. The encoding commutes with appending a full block. Projecting a lifted unilateral deviation recovers the original deviation, and the joint product probabilities agree at a decision date. [Public-history correspondence](DeterministicGame/BlockHistories.lean)
 - Each turn marginal follows the original stochastic game's kernel, and finite-horizon average payoffs equal the sum of integrals against those marginals. [Trajectory identities](DeterministicGame/FiniteTrajectory.lean) · [Prizes along an encoded block](DeterministicGame/BlockTurns.lean)
 
 ## Complete prize equivalence
 
 For every independently randomized profile in the encoded prize game, the expected payoff at a complete-block horizon equals the original expected integer entitlement divided by the number of microdates. This holds for profiles formed by lifting any source deviation. A uniform approximation bound for real rewards and compactness of the finite payoff cube remove rounding and recover one payoff vector for all accuracies. [Complete-block payoff theorem](DeterministicGame/BlockPayoffs.lean) · [Prize equivalence in Lean](DeterministicGame/Rounding.lean)
+
+## Deterministic simulation
+
+The simulator uses two dates per physical stage. The original players choose the physical move. A new player then names a legal successor while the original players independently decide whether to challenge its distribution. Lean proves the expected-payoff comparison at every even horizon, including against arbitrary deviations that reach histories of zero honest probability. The required audit stakes depend on the row tolerance. Uniform equilibria in the resulting simulator family give one corrected row rule and profile per accuracy whose regret is small across all sufficiently large horizons. [Simulator game](DeterministicGame/AuditGame.lean) · [Regret transfer](DeterministicGame/AuditSimulation.lean)
 
 ## Adaptive rows and off-path minmax
 
@@ -34,9 +36,16 @@ For every independently randomized profile in the encoded prize game, the expect
 - Given terminal choices, Lean bounds the finite stopping cost independently of depth and allows a good terminal history to have different honest payoffs and deviation ceilings. [Stopping cost](DeterministicGame/AdaptiveStoppingCost.lean)
 - The actual pre-action crossing hazard averages the adaptive row over the prescribed independent action law. Almost surely, the hazard of leaving the recurrent state set is summable and every proper internal cut has divergent total crossing hazard. Lean also proves an empirical flow-balance identity in expectation on every measurable trajectory event. [Pre-action law](DeterministicGame/AdaptivePreAction.lean) · [Recurrent hazards](DeterministicGame/RecurrentHazards.lean) · [Empirical flow](DeterministicGame/AdaptiveOccupation.lean)
 
+## From adaptive trajectories to finite public trees
+
+- Lean verifies conditional rewards and balanced finite occupations on positive-probability recurrent cells. Every occupied mode stays in the region exactly and satisfies the pure-deviation caps. Each proper cut also has an exactly closed crossing mode with arbitrarily small cap slack. [Conditional rewards](DeterministicGame/ConditionalOccupation.lean) · [Balanced modes](DeterministicGame/CellOccupation.lean) · [Cut crossings](DeterministicGame/RegionalBridge.lean)
+- Convergence of the continuation accounts supplies a public record test for choosing a regional option. At one common finite date, failures of that test have arbitrarily small honest probability. Lean proves the exact timeout probability and produces arbitrarily small adaptive tree costs from adaptive witnesses, given common augmented finite-horizon and discounted minmax limits. [Public menu selection](DeterministicGame/RecordMenus.lean) · [Terminal assignment](DeterministicGame/RegionalStopping.lean) · [Small-cost trees](DeterministicGame/AdaptiveSmallTrees.lean)
+- Lean proves uniform approximation of nearby regional menus by nominal ones in a strictly larger payoff box. The proof transfers cut witnesses at late finite indices, where they still cross with positive probability. [Menu stability](DeterministicGame/RegionalStability.lean)
+- A positive lower certificate contradicts the small-cost trees. Lean telescopes the certificate through the actual adaptive history tree and applies the algebraic rank and variance correction once its local estimates are supplied. Lean verifies the quadratic drift and the shifted terminal bounds. [Lower certificates](DeterministicGame/RegionalCertificates.lean) · [Transport estimates](DeterministicGame/RegionalAnalytic.lean)
+
 ## Open proof obligations
 
-The stochastic-to-deterministic implication remains open in Lean. The regularity branch needs quantifier elimination for the exhibited unary formulas with real parameters. The adaptive transfer still needs to identify conditional reward and cap occupations, turn them into good terminal menus, and implement those menus and uniform punishments in the nominal game. The local rank and variance estimates for the actual perturbation certificate and the simulator's complete expected-payoff comparison also remain open. [Proof map](PROOF.md)
+The final Lean theorem is conditional on `UnaryPolynomialElimination` and `RobustCertificateExistence`. The second premise asks for a positive certificate at some strictly positive row tolerance whenever the nominal game has no statewise uniform payoff. The paper argument needs a nominal uniform implementation theorem, including regional continuations and timeout punishment, and a construction of a smooth certificate with local rank and Taylor estimates that survive the row perturbation. Those steps remain to be formalized. [Proof map](PROOF.md)
 
 ## Local verification
 
