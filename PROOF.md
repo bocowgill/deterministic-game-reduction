@@ -252,25 +252,61 @@ deviation comparison and the running charge, and subtracting the sum of
 the shifts preserves the two terminal inequalities. These facts supply
 the pointwise input for the smoothing step. [Nominal tree price](DeterministicGame/NominalTreePrice.lean)
 
-The full reduction theorem now takes only `RobustCertificateExistence`
-as a premise. Unary elimination supplies the common augmented minmax
-limits. The remaining work is to implement low-cost nominal trees by
-uniform regional continuations and blame-based timeout punishment, so
-nonexistence gives a positive nominal price. The proof must then smooth
-that price and establish the class rank and Taylor estimates for the
-actual row transport. [Conditional reduction](DeterministicGame/UnaryElimination.lean) · [Regional certificate](DeterministicGame/RegionalCertificates.lean)
+### Nominal implementation
 
-For finite timeout identification, the two single-override path masses
-multiply to the honest mass times the double-override mass. This formula
-also holds at null honest leaves. Lean verifies the pairwise overlap
-bound, applies finite minimax, and rounds the resulting statistical rule
-to a deterministic label. The unseen deviator may choose any alternative
-in the finite adversary space. The theorem takes the leaf laws and their
-factorization as inputs. The nominal implementation still needs the
-stochastic-game history-law instantiation, including the finite
-pure-plan representation of behavioral deviations.
-[Finite timeout labels](DeterministicGame/FiniteTimeoutLabel.lean)
+A public stopping tree branches over every legal joint action and every
+successor with positive physical probability. The one-step weight is
+the original product action probability times its actual transition
+probability. Lean proves normalization and the pointwise product identity
+between single- and double-override masses, including leaves whose
+honest mass is zero. A backward-induction maximizer on this tree
+dominates any behavioral response for a given terminal score. Applying
+the finite overlap theorem to the pure plans therefore gives one
+deterministic timeout label against the entire behavioral class.
+[Public tree model](DeterministicGame/PublicStoppingTree.lean) ·
+[History-law identity](DeterministicGame/PublicTreePayoff.lean) ·
+[Timeout theorem](DeterministicGame/PublicTimeout.lean)
 
-The relevant established paper results for implementation are the uniform
-upper minmax and finite-action identification theorems. [Neyman, §1.1 and
-Corollary 1](https://ratio.huji.ac.il/files/dp295.pdf) · [Alon et al., Theorem 2.6](https://web.math.princeton.edu/~nalon/PDFS/blamej.pdf)
+Lean realizes each nominal cost derivation on actual histories. The cost
+equals the honest timeout probability plus the sum of the root price
+gaps relative to the honest terminal values. The root ceiling bounds
+the expected terminal cap under every behavioral deviation. Pasting
+supplied controllers preserves the prescribed prefix and agrees with
+each controller on every feasible descendant of its leaf. At deadline
+$N$, the omitted prefix changes the average payoff by at most twice the
+reward bound times the maximum tree depth divided by the horizon. The
+profile and one threshold are fixed before the deadline and deviation.
+Together with compact target extraction, this proves that arbitrarily
+cheap nominal trees give a uniform payoff, given the controller inputs.
+[Profile pasting](DeterministicGame/PublicTreePaste.lean) ·
+[Horizon comparison](DeterministicGame/PublicTreeHorizon.lean) ·
+[Cost correspondence](DeterministicGame/NominalTreeMeaning.lean) ·
+[Uniform payoff](DeterministicGame/NominalTreeUniform.lean)
+
+### Smooth nominal certificates and remaining transport
+
+Under the same inputs, failure of a uniform payoff gives one positive
+lower bound over all feasible root ceilings. Subtracting the sum of the
+price coordinates makes the tree price antitone. Taking a common upward
+right limit yields a lower-semicontinuous version with the same bounded
+root margin and all three exact nominal inequalities. Lean convolves
+that version with a normalized smooth kernel supported on upward shifts
+of size between $\delta$ and $3\delta$ in each coordinate. The margin
+loses at most $3\delta|I|$. The smooth price also inherits equality
+between states wherever their right-limit prices agree on the support
+of the translated kernel. [Right-limit price](DeterministicGame/NominalPriceEnvelope.lean) ·
+[Smooth certificate](DeterministicGame/SmoothNominalPrice.lean)
+
+The remaining formal inputs are the existence of genuine nominal minmax
+punishments and uniform realizations of the closed regional menu pairs.
+The transport still needs finite local classes, a rank controlling expected
+interclass transitions, and Taylor estimates for the smoothed functions.
+They must give one strictly positive row tolerance and one root margin
+independent of depth. Smoothing retains the exact inequalities at nominal
+rows. [Conditional reduction](DeterministicGame/UnaryElimination.lean) ·
+[Regional certificates](DeterministicGame/RegionalCertificates.lean)
+
+The punishment target is Neyman's uniform upper minmax for independently
+mixed opponents with perfect monitoring. The relevant timeout result in
+the literature is finite-action identification. [Neyman, Corollary 1(a)](https://ratio.huji.ac.il/files/dp295.pdf) ·
+[Alon et al., Theorem 2.6 and Remark 2.10](https://web.math.princeton.edu/~nalon/PDFS/blamej.pdf)
