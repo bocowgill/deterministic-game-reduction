@@ -20,18 +20,18 @@ local instance (h : G.History) : Fintype (PublicOutcome G h) := by
   unfold PublicOutcome
   infer_instance
 
-private def total (σ : G.Profile) (i : I) (n : ℕ) (h : G.History) : ℝ :=
+def nominalTotal (σ : G.Profile) (i : I) (n : ℕ) (h : G.History) : ℝ :=
   (RelativeRows.nominal G).historyTotal (by norm_num) σ i n h
 
-private theorem average_eq_total (σ : G.Profile) (i : I) (n : ℕ) (h : G.History) :
-    G.expectedAverageFrom h σ i n = (n : ℝ)⁻¹ * total σ i n h := by
+theorem average_eq_nominalTotal (σ : G.Profile) (i : I) (n : ℕ) (h : G.History) :
+    G.expectedAverageFrom h σ i n = (n : ℝ)⁻¹ * nominalTotal σ i n h := by
   rw [← RelativeRows.nominal_expectedAverageFrom, RelativeRows.expectedAverage_eq_historyTotal]
   rfl
 
-private theorem total_succ_eq_outcomes (σ : G.Profile) (i : I) (n : ℕ) (h : G.History) :
-    total σ i (n+1) h =
+theorem nominalTotal_succ_eq_outcomes (σ : G.Profile) (i : I) (n : ℕ) (h : G.History) :
+    nominalTotal σ i (n+1) h =
       ∑ o : PublicOutcome G h, outcomeMass (fun j ↦ σ j h) o *
-        (G.reward i h.current o.1 + total σ i n (o.history G)) := by
+        (G.reward i h.current o.1 + nominalTotal σ i n (o.history G)) := by
   classical
   have reward_eq :
       (∑ o : PublicOutcome G h, outcomeMass (fun j ↦ σ j h) o * G.reward i h.current o.1) =
@@ -55,7 +55,7 @@ private theorem total_succ_eq_outcomes (σ : G.Profile) (i : I) (n : ℕ) (h : G
         simpa only [tsum_fintype] using (G.transition h.current a).tsum_coe
       rw [hm, ENNReal.toReal_one]
     simp only [outcomeMass, mul_assoc, ← Finset.mul_sum, ← Finset.sum_mul, row, one_mul]
-  rw [show total σ i (n+1) h = _ from
+  rw [show nominalTotal σ i (n+1) h = _ from
     RelativeRows.historyTotal_succ (RelativeRows.nominal G) (by norm_num) σ i n h]
   simp only [mul_add, Finset.sum_add_distrib, reward_eq, outcomeMean_eq_honestBellman]
   rfl
@@ -96,17 +96,17 @@ private theorem terminalAverage_bound {h : G.History} (T : PublicTree G h)
 most twice the reward bound per stage of maximum depth. -/
 private theorem total_terminal_comparison {h : G.History} (T : PublicTree G h) (σ : G.Profile)
     (i : I) (N : ℕ) (hN : h.length + T.depth ≤ N) :
-    |total σ i (N - h.length) h -
+    |nominalTotal σ i (N - h.length) h -
         ((N - h.length : ℕ) : ℝ) * T.mean (T.restrictProfile σ) (T.terminalAverage σ i N)| ≤
       2 * G.rewardBound * T.depth := by
   classical
   induction T with
   | leaf h =>
     have eq : ((N - h.length : ℕ) : ℝ) * G.expectedAverageFrom h σ i (N-h.length) =
-        total σ i (N-h.length) h := by
-      rw [average_eq_total, ← mul_assoc]
+        nominalTotal σ i (N-h.length) h := by
+      rw [average_eq_nominalTotal, ← mul_assoc]
       by_cases hn : N - h.length = 0
-      · simp [hn, total]
+      · simp [hn, nominalTotal]
       · rw [mul_inv_cancel₀ (Nat.cast_ne_zero.2 hn), one_mul]
     have hm : (leaf h).mean ((leaf h).restrictProfile σ) ((leaf h).terminalAverage σ i N) =
         G.expectedAverageFrom h σ i (N - h.length) := by
@@ -136,7 +136,7 @@ private theorem total_terminal_comparison {h : G.History} (T : PublicTree G h) (
     let w (o : PublicOutcome G h) := outcomeMass (fun j ↦ σ j h) o
     let m (o : PublicOutcome G h) := (child o).mean ((child o).restrictProfile σ)
       ((child o).terminalAverage σ i N)
-    let A (o : PublicOutcome G h) := total σ i n (o.history G)
+    let A (o : PublicOutcome G h) := nominalTotal σ i n (o.history G)
     have he (o : PublicOutcome G h) : |A o - (n : ℝ) * m o| ≤
         2 * G.rewardBound * (child o).depth := by
       have hdeadline : (o.history G).length + (child o).depth ≤ N := by
@@ -150,7 +150,7 @@ private theorem total_terminal_comparison {h : G.History} (T : PublicTree G h) (
         ((branch h child).terminalAverage σ i N) = ∑ o, w o * m o := by
       rw [mean_branch]
       rfl
-    rw [eqN, total_succ_eq_outcomes, hmean, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    rw [eqN, nominalTotal_succ_eq_outcomes, hmean, Finset.mul_sum, ← Finset.sum_sub_distrib]
     calc
       _ ≤ ∑ o : PublicOutcome G h, w o * (2 * G.rewardBound * (branch h child).depth) := by
         apply (Finset.abs_sum_le_sum_abs _ _).trans
@@ -183,11 +183,11 @@ theorem average_terminal_comparison {h : G.History} (T : PublicTree G h) (σ : G
   let r : ℝ := ((N - h.length : ℕ) : ℝ)
   have hr : 0 < r := Nat.cast_pos.2 (Nat.sub_pos_of_lt hpos)
   have he := T.total_terminal_comparison σ i N hN
-  rw [average_eq_total]
-  change |r⁻¹ * total σ i (N-h.length) h - _| ≤ _
-  have eq : r⁻¹ * total σ i (N - h.length) h -
+  rw [average_eq_nominalTotal]
+  change |r⁻¹ * nominalTotal σ i (N-h.length) h - _| ≤ _
+  have eq : r⁻¹ * nominalTotal σ i (N - h.length) h -
       T.mean (T.restrictProfile σ) (T.terminalAverage σ i N) =
-      r⁻¹ * (total σ i (N - h.length) h -
+      r⁻¹ * (nominalTotal σ i (N - h.length) h -
       r * T.mean (T.restrictProfile σ) (T.terminalAverage σ i N)) := by
     rw [mul_sub, ← mul_assoc r⁻¹, inv_mul_cancel₀ hr.ne', one_mul]
   rw [eq, abs_mul, abs_of_nonneg (inv_nonneg.2 hr.le)]

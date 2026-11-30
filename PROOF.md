@@ -229,14 +229,23 @@ is $\sum_i(w_i-b_i)$ with $w\ge d$. This also accommodates nominal
 implementation by a regional controller that targets $b$ and bounds replies
 by $d$. The correction and telescoping use the same terminal inequality.
 
-Lean also checks that the likelihood-ratio transport keeps each legal
-child ceiling in the enlarged nominal box and above its nominal floor.
-It checks the shifted leaf inequalities from the floor and menu proximity,
-the exact quadratic drift in the adaptive successor law, the rank's
-base-price perturbation estimate, and a radial Taylor estimate given a
-bound on derivative differences. The patch-class construction and the
-derivative bounds for the actual smoothed certificate remain open in Lean.
-[Transport estimates](DeterministicGame/RegionalAnalytic.lean)
+Lean checks that the likelihood-ratio transport keeps each legal child
+ceiling in the enlarged nominal box and above its nominal floor. It checks
+the shifted leaf inequalities from floor and menu proximity and the exact
+quadratic drift in the adaptive successor law. Given the class comparisons
+and local Taylor bounds, the price error is at most $e(CH+2LB)$ throughout
+a positive relative row band of width $e$. Here $H$ is the nominal probability
+of a class change averaged over the patch weights, and $B$ is the perturbed
+mean squared ceiling displacement. The retained rank drift is at least
+$H/4-C\ell-(L+4C^2|\mathcal P|)B$, where $\ell$ is the one-step incentive
+charge and $\mathcal P$ is the finite patch set. A single band works after
+the rank and derivative constants are fixed. A compact convex box
+gives uniform bounds on the first derivatives and their Lipschitz
+constants for each finite family of smooth prices. The derivative of
+a squared smooth weight carries the needed square-root factor.
+[Derivative bounds](DeterministicGame/SmoothTransportBounds.lean) ·
+[Transport estimates](DeterministicGame/RegionalAnalytic.lean) ·
+[Rank and Taylor estimates](DeterministicGame/PatchTaylor.lean)
 
 Lean verifies that a regional certificate bounds the adaptive cost at
 the canonical ceilings. It combines the transport error, rank and
@@ -283,6 +292,46 @@ cheap nominal trees give a uniform payoff, given the controller inputs.
 [Cost correspondence](DeterministicGame/NominalTreeMeaning.lean) ·
 [Uniform payoff](DeterministicGame/NominalTreeUniform.lean)
 
+### Uniform punishments and regional continuations
+
+The nominal punishment starts from the common limit of the sampled
+discounted and finite-horizon upper minmax. After normalizing rewards to
+lie in $[-1,1]$ and reversing signs, use the variation of the continuous
+discount curve as an account. Near zero each coordinate is monotone.
+Continuity selects a decreasing sequence of positive discounts with
+an exact decrement in the variation account proportional to the current
+discount. The accumulated discount reserve is arbitrarily small.
+
+The public credit is updated with the observed reward and next state,
+reflected at zero and rounded upward. A one-step discounted comparison
+makes the reserve-adjusted value drift upward in expectation. This drift
+pays for reflection and variation in the remaining account. The credit
+and adjusted value telescope to a bounded endpoint error for every
+finite horizon. The opponents use independent products, and the
+threshold works at every feasible history for the chosen player and
+accuracy. [Discount schedule](DeterministicGame/ActualDiscountSchedule.lean) ·
+[Reflected buffer](DeterministicGame/DiscountBuffer.lean) ·
+[Uniform punishment](DeterministicGame/NominalPunishment.lean)
+
+A periodic state-visit schedule with an irreducible average kernel
+has a bounded public continuation potential. The Poisson equation
+for the average kernel centers each state's full-period mean. A sum
+over the unfinished parts of the periods cancels the scheduling
+discrepancy at each visit. Public actions determine the visit counts.
+For the potential-adjusted reward, a player's score increment depends
+only on that player's own action and the prescribed rivals' marginals.
+Under a unilateral deviation it accounts for the change in conditional
+mean reward. Each honest player's score has conditional mean zero.
+A squared score divided by the square of the time scale, plus a
+vanishing variance reserve, gives the uniform alarm bound. The stopped
+prefix and tail inequalities handle every deadline. The successor
+minmax bound is averaged before conditioning on the successor.
+[Markov potential](DeterministicGame/FiniteMarkovPotential.lean) ·
+[Visit schedule](DeterministicGame/RegionalCenteredMode.lean) ·
+[Monitoring](DeterministicGame/RegionalMonitor.lean) ·
+[Stopped prefix](DeterministicGame/RegionalFiniteAccounting.lean) ·
+[Stopped tail](DeterministicGame/RegionalTailAccounting.lean)
+
 ### Smooth nominal certificates and remaining transport
 
 Under the same inputs, failure of a uniform payoff gives one positive
@@ -297,13 +346,24 @@ between states wherever their right-limit prices agree on the support
 of the translated kernel. [Right-limit price](DeterministicGame/NominalPriceEnvelope.lean) ·
 [Smooth certificate](DeterministicGame/SmoothNominalPrice.lean)
 
-The remaining formal inputs are the existence of genuine nominal minmax
-punishments and uniform realizations of the closed regional menu pairs.
-The transport still needs finite local classes, a rank controlling expected
-interclass transitions, and Taylor estimates for the smoothed functions.
-They must give one strictly positive row tolerance and one root margin
-independent of depth. Smoothing retains the exact inequalities at nominal
-rows. [Conditional reduction](DeterministicGame/UnaryElimination.lean) ·
+On a closed communicating class, Lean assigns the common ceiling to
+supported outcomes and the successor floor to other outcomes. The
+pure-action caps make each of these zero-charge steps feasible. A
+mixture of the resulting price comparisons gives the finite-state
+maximum principle, hence equality of the right-limit prices on that
+class. The mixture is used in the inequality. The physical prescriptions
+in each step remain independent products.
+[Class equality](DeterministicGame/NominalClassEquality.lean)
+
+The remaining nominal input is a uniform controller for every closed
+regional menu pair. This requires selecting compatible schedules from
+the balanced occupations and cut witnesses, installing the alarms and
+uniform punishments on actual histories, and passing to the closure.
+The transport still needs the finite patch classes, a rank controlling
+expected interclass transitions, and assembly of the smooth partition and
+local comparisons for the actual smoothed functions. These inputs must give one positive tolerance and
+one root margin for trees of arbitrary depth.
+[Conditional reduction](DeterministicGame/UnaryElimination.lean) ·
 [Regional certificates](DeterministicGame/RegionalCertificates.lean)
 
 The punishment target is Neyman's uniform upper minmax for independently
