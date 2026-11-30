@@ -1,6 +1,4 @@
-# Uniform Nash equilibrium payoff existence in finite stochastic games
-
-**A reduction to deterministic transitions and one unit prize per stage**
+# Reducing uniform Nash equilibrium payoff existence in finite stochastic games to games with deterministic transitions and one unit prize per stage
 
 Does every finite stochastic game with simultaneous moves and public monitoring admit a uniform Nash equilibrium payoff? The question asks whether one can choose a payoff vector and approximate it by Nash play with a single strategy profile per accuracy, valid at every sufficiently long finite horizon. General multiplayer existence remains open. [Neyman (2026), §3.6](https://arxiv.org/html/2611.01151v1#S3.SS6) · [Formal Conjectures #7957](https://github.com/google-deepmind/formal-conjectures/issues/7957)
 
