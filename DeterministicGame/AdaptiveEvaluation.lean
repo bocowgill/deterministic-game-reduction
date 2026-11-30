@@ -135,7 +135,7 @@ theorem expectedAverage_eq_historyTotal (h : G.History) (i : I) (n : ℕ) :
   simp
 
 open scoped Classical in
-private theorem integral_initialTurn (h : G.History) (f : G.Turn → ℝ) :
+theorem integral_initialTurn (h : G.History) (f : G.Turn → ℝ) :
     (∫ x, f x ∂(G.initialTurn h σ).toMeasure) =
       ∑ a, (G.jointPMF σ h a).toReal * f ⟨h, a⟩ := by
   classical

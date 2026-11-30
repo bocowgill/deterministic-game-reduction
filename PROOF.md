@@ -94,26 +94,76 @@ and state count, even when the number of table actions changes.
 `robust_offpath_of_variation` derives the one-threshold lower bound and
 the nominal finite-horizon limit from summable variation of the actual
 sampled discounted values in both games. Lean proves the variation
-condition from eventual monotonicity of each coordinate. Establishing
-that eventual monotonicity for the independent-opponent Bellman fixed
-points is the outstanding regularity step. The paper route uses
-semialgebraicity of the discounted values. [Neyman, *Stochastic Games:
-Existence of the MinMax*](https://ratio.huji.ac.il/files/dp295.pdf)
+condition from eventual monotonicity of each coordinate. Lean encodes
+the graph of the discounted Bellman value
+through equality of strict upper cuts. Each cut uses an existential
+quantifier over independent real simplex vectors and a finite test over
+pure own moves. The graph then defines the set of right-local minima
+with just one free real variable. A unary polynomial sign description
+makes membership in this set constant on a right neighborhood of zero.
+Continuity and a linear tilt then give monotonicity or antitonicity there.
+Sampling the decreasing discounts proves eventual monotonicity of each
+coordinate. `robust_offpath_of_elimination` joins this implication to
+the table-game proof for both the original and augmented games.
+
+The remaining algebraic obligation is `UnaryPolynomialElimination`.
+The input may contain nested real quantifiers and arbitrary real payoff
+and transition parameters. The root-witness lemma reduces testing an
+existential sign vector in one variable to a zero of a carrier polynomial
+or its derivative, or a tail sign vector. Determining which sign
+patterns occur at parameter-dependent roots still needs a uniform
+algebraic proof. [Neyman, *Stochastic Games: Existence of the MinMax*](https://ratio.huji.ac.il/files/dp295.pdf) · [Cohen and Mahboubi, *Formal Proofs in Real Algebraic Geometry*](https://doi.org/10.2168/LMCS-8(1:2)2012)
 
 ### Adaptive extraction
 
-The likelihood-ratio module verifies exact transport of all one-step
-ceiling comparisons. The old potential's common value cancels by
-normalization of the two rows. Under local Taylor and cut estimates, the
-remaining error is controlled by cut mass and squared continuation
-displacement. `CertificateTree.corrected_root_le_cost` then proves that
-one rank and quadratic correction works on a finite tree of arbitrary
-depth with a different row rule at each node.
+The exact adaptive witness fixes the row rule and the behavioral profile
+before choosing any horizons. A common subsequence produces honest and
+best-response continuation accounts at every feasible history. Each
+history uses the same absolute cutoff and its own remaining duration.
+Lean proves the honest Bellman equality, the upper bound on every pure
+current override, and the root regret inequality. Any established
+eventual off-path floor passes to the limiting deviation account.
+The discounted limit also gives the one-step floor in the adaptive game.
 
-To apply the certificate to the game, the proof still needs conditional
-occupation extraction, feasible regional payoff sets and cut witnesses,
-the construction and implementation of good and timeout leaves, and the
-uniform local estimates for the actual smoothed potential and cut ranks.
-The final theorem must turn adaptive subsequence regret into one nominal
-payoff target with a fixed policy per tolerance and a common
-large-horizon guarantee.
+At a good leaf the honest value may lie below its deviation ceiling.
+The finite stopping theorem bounds the cost with these values kept
+separate. If the terminal slack is at most $e$, the root regret is at
+most $r$, and the timeout charge enters the honest bound with
+coefficient $C$, the stopping cost is at most
+$q+|I|(r+2e+Cq)$, where $q$ is the honest fold of the supplied timeout
+indicator. The bound does not depend on tree depth.
+
+Lean identifies the conditional law of the next observed turn given the
+prefix through the current turn. Before the current action, the
+successor law is the mean of the adaptive rows under the prescribed
+independent joint action. Successive records are coherent almost surely,
+so the latest record and the entire pre-action record prefix give the
+same conditional expectations under the original law.
+
+Lévy's conditional Borel–Cantelli theorem gives the pre-action crossing
+criterion simultaneously on the finitely many cuts. Outward hazard from
+the recurrent state set is summable. Total crossing hazard diverges
+across every nontrivial internal cut. At arbitrarily late dates the
+crossing probability is positive and the leakage-to-crossing ratio is
+arbitrarily small. This provides the required dates for the closed
+support rectangle argument. The limit prescriptions and the associated
+continuation caps still need to be constructed in Lean.
+
+The cylinder approximation also proves flow balance on any measurable
+trajectory event. Given a fixed event, the integrated empirical
+frequency of each state and the integrated empirical probability of
+entering it under the actual rows on realized joint actions differ by a
+quantity tending to zero. The result is in expectation on the event.
+It uses the conditional means under the original law, and dividing by a
+positive event probability gives the corresponding conditional mean.
+It remains to identify the product occupations and reward and cap
+limits on recurrent cells, then use posteriors to select good leaves.
+
+The likelihood-ratio proof transports one-step ceiling comparisons.
+The old potential's common value cancels by normalization of the two
+rows. Under local Taylor and cut estimates, the remaining error is
+controlled by cut mass and squared continuation displacement.
+`CertificateTree.corrected_root_le_cost` telescopes a common rank and
+quadratic correction through a tree of arbitrary depth. The regional
+payoff sets, terminal implementation, uniform local estimates, and
+application of the nominal certificate remain proof obligations.

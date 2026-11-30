@@ -241,33 +241,6 @@ private theorem approx_bestTotal (i : I) (deadline : ℕ) (ε : ℝ) (he : 0 < �
     rw [minmaxTotal, Nat.cast_succ]
     linarith only [hc]
 
-/-- Against fixed rivals, every behavioral response is bounded by the pure
-backward-induction optimizer. -/
-theorem historyTotal_le_bestTotal (σ : G.Profile) (i : I) (τ : G.Strategy i) (n : ℕ)
-    (h : G.History) :
-    (RelativeRows.nominal G).historyTotal (by simp) (G.revise σ i τ) i n h ≤
-      bestTotal (RelativeRows.nominal G) σ i n h := by
-  classical
-  let Q := RelativeRows.nominal G
-  induction n generalizing h with
-  | zero => simp [bestTotal]
-  | succ n ih =>
-    rw [RelativeRows.historyTotal_succ]
-    calc
-      _ ≤ ∑ a, (G.jointPMF (G.revise σ i τ) h a).toReal *
-          (G.reward i h.current a + ∑ t, (Q.row h a t).toReal *
-            feasibleContinuation G h (bestTotal Q σ i n) a t) := by
-        apply Finset.sum_le_sum
-        intro a _
-        apply mul_le_mul_of_nonneg_left _ ENNReal.toReal_nonneg
-        apply add_le_add_right
-        apply Finset.sum_le_sum
-        intro t _
-        apply mul_le_mul_of_nonneg_left _ ENNReal.toReal_nonneg
-        exact feasibleContinuation_mono h a t (fun ht ↦ ih (h.extend a t ht))
-      _ ≤ _ := (responseScore_eq σ i τ h _).le.trans
-        (mixedScore_le_bestTotal Q σ i n h (τ h))
-
 /-- The normalized upper minmax of the actual public-history trajectory at
 every horizon equals the state Bellman recursion. The opponents optimize
 over independent mixed actions. -/
@@ -287,7 +260,7 @@ theorem finiteUpper_eq_minmaxTotal (i : I) (n : ℕ) (s : S) :
     · apply ciSup_le
       intro τ
       rw [eval]
-      exact mul_le_mul_of_nonneg_left (historyTotal_le_bestTotal G σ i τ n h)
+      exact mul_le_mul_of_nonneg_left (adaptiveHistoryTotal_le_bestTotal Q (by simp) σ i τ n h)
         (inv_nonneg.mpr (Nat.cast_nonneg _))
     · let τ := bestResponse Q σ i (h.length + n)
       have hle : BddAbove (Set.range fun τ : G.Strategy i ↦

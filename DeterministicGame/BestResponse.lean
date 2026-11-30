@@ -160,6 +160,32 @@ theorem bestResponse_attains (hθ : θ < 1) (σ : G.Profile) (i : I) (deadline :
       rw [PMF.pure_apply_of_ne _ _ hn, ENNReal.toReal_zero, zero_mul]
     · simp
 
+/-- Against fixed rivals, every behavioral response is bounded by the pure
+backward-induction optimizer. -/
+theorem adaptiveHistoryTotal_le_bestTotal (hθ : θ < 1) (σ : G.Profile) (i : I) (τ : G.Strategy i) (n : ℕ)
+    (h : G.History) :
+    Q.historyTotal hθ (G.revise σ i τ) i n h ≤
+      bestTotal Q σ i n h := by
+  classical
+  induction n generalizing h with
+  | zero => simp [bestTotal]
+  | succ n ih =>
+    rw [RelativeRows.historyTotal_succ]
+    calc
+      _ ≤ ∑ a, (G.jointPMF (G.revise σ i τ) h a).toReal *
+          (G.reward i h.current a + ∑ t, (Q.row h a t).toReal *
+            feasibleContinuation G h (bestTotal Q σ i n) a t) := by
+        apply Finset.sum_le_sum
+        intro a _
+        apply mul_le_mul_of_nonneg_left _ ENNReal.toReal_nonneg
+        apply add_le_add_right
+        apply Finset.sum_le_sum
+        intro t _
+        apply mul_le_mul_of_nonneg_left _ ENNReal.toReal_nonneg
+        exact feasibleContinuation_mono h a t (fun ht ↦ ih (h.extend a t ht))
+      _ ≤ _ := (responseScore_eq σ i τ h _).le.trans
+        (mixedScore_le_bestTotal Q σ i n h (τ h))
+
 #print axioms bestResponse_attains
 
 end
