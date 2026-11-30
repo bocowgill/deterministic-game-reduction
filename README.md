@@ -4,6 +4,8 @@
 
 Does every finite stochastic game with simultaneous moves and public monitoring admit a uniform Nash equilibrium payoff? The question asks whether one can choose a payoff vector and approximate it by Nash play with a single strategy profile per accuracy, valid at every sufficiently long finite horizon. General multiplayer existence remains open. [Neyman (2026), §3.6](https://arxiv.org/html/2611.01151v1#S3.SS6) · [Formal Conjectures #7957](https://github.com/google-deepmind/formal-conjectures/issues/7957)
 
+We show that the uniform Nash equilibrium payoff existence problem for finite stochastic games with public monitoring reduces to a subclass with deterministic transitions and simple stage payoffs. Universal existence is equivalent even if, at each stage, one player receives 1 and all others receive 0. The first reduction also shows that any counterexample yields a deterministic-transition counterexample with exactly one additional strategic player.
+
 **Working paper forthcoming.** OpenAI Codex helped formalize the result in Lean.
 
 ## Model and solution concept
