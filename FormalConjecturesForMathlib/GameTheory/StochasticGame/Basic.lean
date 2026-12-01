@@ -96,20 +96,14 @@ def Feasible (h : G.RawHistory) : Prop := feasiblePast G h.past h.current
 @[simp]
 lemma feasible_nil (s : S) : Feasible G ⟨[], s⟩ := trivial
 
-private lemma initialState_append_singleton (xs : List G.Stage) (s s' : S)
-    (a : G.JointAction s) :
-    initialState G ⟨xs ++ [⟨s, a⟩], s'⟩ = initialState G ⟨xs, s⟩ := by
-  cases xs <;> rfl
-
 lemma feasiblePast_append_singleton {xs : List G.Stage} {s s' : S}
     (h : feasiblePast G xs s) (a : G.JointAction s) (hp : G.transition s a s' ≠ 0) :
     feasiblePast G (xs ++ [⟨s, a⟩]) s' := by
   induction xs with
   | nil => exact ⟨hp, trivial⟩
   | cons x xs ih =>
-    change G.transition x.1 x.2 (initialState G ⟨xs ++ [⟨s, a⟩], s'⟩) ≠ 0 ∧ _
-    rw [initialState_append_singleton]
-    exact ⟨h.1, ih h.2⟩
+    refine ⟨?_, ih h.2⟩
+    cases xs <;> exact h.1
 
 /-- Splitting off the last recorded stage preserves precisely the previous feasibility condition. -/
 lemma feasiblePast_append_singleton_iff (xs : List G.Stage) (x : G.Stage) (s' : S) :
