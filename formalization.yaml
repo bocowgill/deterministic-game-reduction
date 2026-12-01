@@ -12,6 +12,7 @@ project:
     cover every initial state, later horizon, and unilateral behavioral
     deviation. The general existence question remains open.
   authors: ["Bo Cowgill"]
+  license: "Apache-2.0"
   responsible_maintainers: ["Bo Cowgill"]
 classification:
   arxiv: ["math.OC"]

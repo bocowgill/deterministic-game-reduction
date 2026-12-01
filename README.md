@@ -57,4 +57,4 @@ lake exe cache get
 lake --wfail build Solution Challenge
 ```
 
-The game definitions are adapted from the frozen Formal Conjectures source. They and the Sturm–Tarski backport retain their original Apache-2.0 licenses. The license for new material is pending review. [Frozen Formal Conjectures source](https://github.com/google-deepmind/formal-conjectures/commit/326cddb8eee07ae19c82d4adee81af8288eac55b) · [Vendored license](FormalConjecturesForMathlib/LICENSE) · [Sturm–Tarski provenance](SturmTarskiBackport/README.md)
+This repository is released under Apache-2.0. The game definitions adapted from the frozen Formal Conjectures source and the Sturm–Tarski backport retain their original Apache-2.0 notices. [Repository license](LICENSE) · [Frozen Formal Conjectures source](https://github.com/google-deepmind/formal-conjectures/commit/326cddb8eee07ae19c82d4adee81af8288eac55b) · [Vendored license](FormalConjecturesForMathlib/LICENSE) · [Sturm–Tarski provenance](SturmTarskiBackport/README.md)
