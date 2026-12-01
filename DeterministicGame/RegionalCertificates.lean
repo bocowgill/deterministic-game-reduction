@@ -69,7 +69,7 @@ private theorem tableFloor_le_ceilingBellman (Q : RelativeRows G θ) (hθ : θ <
     apply Finset.sum_congr rfl
     intro t _
     by_cases ht : G.transition h.current a t ≠ 0
-    · rw [feasibleContinuation, dif_pos ht, Game.History.current_extend]
+    · rw [feasibleContinuation, dite_eq_left ht, Game.History.current_extend]
     · have hz := (Q.row_eq_zero_iff hθ h a t).2 (not_ne_iff.mp ht)
       simp [hz]
   rw [ceilingBellman, funext he]
@@ -127,7 +127,7 @@ theorem certificate_le_adaptiveTreeCost (Q : RelativeRows G θ) (hθ : θ < 1) (
         exact ⟨he.1.trans he.2.1, regionalMenu_floor_le_cap hθ M C m limits _ hz _ hC i, he.2.2⟩
     | succ j ih =>
       intro i
-      simp only [w, truncatedAccount, if_false]
+      simp only [w, truncatedAccount, ite_false]
       have lo := (tableFloor_le_ceilingBellman Q hθ σ h i m (limits i)).trans
         (ceilingBellman_mono Q σ i h (fun k ↦ (ih k i).2.1))
       have hi := ceilingBellman_mono Q σ i h (fun k ↦ (ih k i).2.2)
@@ -144,9 +144,9 @@ theorem certificate_le_adaptiveTreeCost (Q : RelativeRows G θ) (hθ : θ < 1) (
       simp only [cost, Pi.add_apply, Finset.sum_apply, Pi.sub_apply]
     rw [hc, map_add, map_sum]
     simp only [map_sub, Finset.sum_sub_distrib]
-    have hq : q (j+1) h = E (q j) := by simp only [q, truncatedAccount, if_false]; rfl
+    have hq : q (j+1) h = E (q j) := by simp only [q, truncatedAccount, ite_false]; rfl
     have hv (i : I) : v (j+1) h i = E (fun k ↦ v j k i) := by
-      simp only [v, truncatedAccount, if_false]
+      simp only [v, truncatedAccount, ite_false]
       rfl
     rw [hq, funext hv]
     ring
@@ -163,7 +163,7 @@ theorem certificate_le_adaptiveTreeCost (Q : RelativeRows G θ) (hθ : θ < 1) (
     | succ j ih =>
       rw [heq]
       have hs := cert.step Q σ h (w (j+1) h) (w j) (hw (j+1) h) (hw j) (fun i ↦ by
-        simp only [w, truncatedAccount, if_false]
+        simp only [w, truncatedAccount, ite_false]
         exact le_rfl)
       exact hs.trans (add_le_add_right (honestBellman_mono Q σ h ih) _)
   exact ⟨w n (Game.History.initial s), hw n (Game.History.initial s), hbound n (Game.History.initial s)⟩

@@ -79,7 +79,7 @@ private theorem extreme_one_slack (lo hi : A → ℝ) {x : A → ℝ}
     · subst k
       simp [v, hk]
       constructor <;> constructor <;> linarith only [hj₁.1, hj₁.2, h₃, h₄, hp]
-    · simp only [v, if_neg hk, if_neg hk', sub_self, add_zero, sub_zero]
+    · simp only [v, ite_eq_right hk, ite_eq_right hk', sub_self, add_zero, sub_zero]
       exact ⟨base.1 k, base.1 k⟩
   have hplus : x + v ∈ rowBox lo hi := by
     refine ⟨fun k ↦ (interval k).1, ?_⟩
@@ -117,7 +117,7 @@ theorem rowBox_finite_catalog (lo hi : A → ℝ) :
       simp [tag, hL]
     by_cases hU : x i = hi i
     · left
-      simp [tag, if_neg hL, if_pos hU]
+      simp [tag, ite_eq_right hL, ite_eq_left hU]
     · exact Or.inr ⟨lt_of_le_of_ne (bound.1 i).1 (Ne.symm hL), lt_of_le_of_ne (bound.1 i).2 hU⟩
   have eq_tag {x y : A → ℝ} {i : A} (he : tag x i = tag y i) (hn : tag x i ≠ 2) :
       x i = y i := by

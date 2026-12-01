@@ -40,12 +40,12 @@ theorem feasibleContinuation_erase (hlt : θ < 1) (h : (E).History)
   · simp [feasibleContinuation, hzero, eq.mp hzero]
   · have ht : G.transition h.current (physicalAction G θ hθ a) t ≠ 0 :=
       fun hzero' ↦ hzero (eq.mpr hzero')
-    simp only [feasibleContinuation, dif_pos hzero]
+    simp only [feasibleContinuation, dite_eq_left hzero]
     change f (physicalHistory G θ hθ hlt (h.extend a t hzero)) =
       (if ht' : G.transition h.current (physicalAction G θ hθ a) t ≠ 0 then
         f ((physicalHistory G θ hθ hlt h).extend (physicalAction G θ hθ a) t ht')
         else 0)
-    rw [dif_pos ht]
+    rw [dite_eq_left ht]
     exact congrArg f (physicalHistory_extend G θ hθ hlt h a t hzero)
 
 open scoped Classical in

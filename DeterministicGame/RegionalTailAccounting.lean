@@ -93,7 +93,7 @@ theorem stoppedTail_upper (σ : G.Profile) (i : I) (active bad : G.History → P
         dsimp only [Y]
         simp only [(freeze h ha o).2]
       simp only [terminalMean,stageTotal,fun o ↦ (one o).1,fun o ↦ (one o).2.1,fun o ↦ (one o).2.2.1,
-        fun o ↦ (one o).2.2.2,eqY,q,r,if_neg ha,← Finset.sum_mul,
+        fun o ↦ (one o).2.2.2,eqY,q,r,ite_eq_right ha,← Finset.sum_mul,
         PublicTree.sum_outcomeMass,one_mul,Nat.cast_succ,add_comm (1:ℝ),PublicTree.nominalTotal_succ_eq_outcomes,and_self]
   induction n generalizing h with
   | zero =>
@@ -132,9 +132,9 @@ theorem stoppedTail_upper (σ : G.Profile) (i : I) (active bad : G.History → P
           exact Finset.sum_congr rfl (fun _ _ ↦ by ring)
         simp only [mul_add,Finset.sum_add_distrib,pull]
       have duration : stageTotal σ q (n+1) h = ∑ o, p o*stageTotal σ q n (o.history G) := by
-        simp only [stageTotal,q,if_pos ha,zero_add,p]
+        simp only [stageTotal,q,ite_eq_left ha,zero_add,p]
       have rTotal : stageTotal σ r (n+1) h = ∑ o, p o*stageTotal σ r n (o.history G) := by
-        simp only [stageTotal,r,if_pos ha,zero_add,p]
+        simp only [stageTotal,r,ite_eq_left ha,zero_add,p]
       change stageTotal σ r (n+1) h ≤ (d+η)*stageTotal σ q (n+1) h +
         ((n+1:ℕ):ℝ)*(cap h-d) + K*terminalMean σ X (n+1) h +
         ((n+1:ℕ):ℝ)*E*terminalMean σ Y (n+1) h
@@ -170,9 +170,9 @@ theorem alarmDuration_upper (σ : G.Profile) (active : G.History → Prop)
       have mass : ∑ o, p o = 1 := PublicTree.sum_outcomeMass _
       have local_le (o : PublicOutcome G h) : X h ≤ X (o.history G) := by
         by_cases ha : active h
-        · simp only [X,if_pos ha]
+        · simp only [X,ite_eq_left ha]
           split_ifs <;> norm_num
-        · simp only [X,if_neg ha,if_neg (freeze h ha o),le_refl]
+        · simp only [X,ite_eq_right ha,ite_eq_right (freeze h ha o),le_refl]
       have hs := Finset.sum_le_sum (s := Finset.univ) (fun o _ ↦
         mul_le_mul_of_nonneg_left ((local_le o).trans (ih (o.history G))) (PublicTree.outcomeMass_nonneg (fun j ↦ σ j h) o))
       change (∑ o, p o*X h) ≤ terminalMean σ X (n+1) h at hs

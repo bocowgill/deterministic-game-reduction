@@ -148,7 +148,7 @@ theorem nextTurn_padding (π : (E).Profile) (n : Fin (d + 1)) (hn : n.val < d)
   let k := prefix x.stage (enc x.1).val (enc x.1).property.1
     (n.val + 1) (by omega)
   change k.val.current = _
-  exact k.property.trans (dif_pos hn)
+  exact k.property.trans (dite_eq_left hn)
 
 theorem nextTurn_end (π : (E).Profile) (x : G.Turn) :
     (E).nextTurn π (turn (Fin.last d) x) =

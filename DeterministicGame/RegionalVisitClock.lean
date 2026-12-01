@@ -69,10 +69,10 @@ theorem visitPot_step [DecidableEq S] (L : S → ℕ) (hL : ∀ s, 0 < L s)
         -u h.current (visits h skip h.current % L h.current) := by
   rw [← Finset.sum_sub_distrib]
   rw [Finset.sum_eq_single h.current]
-  · rw [visits_extend h skip hs a t ok,if_pos rfl]
+  · rw [visits_extend h skip hs a t ok,ite_eq_left rfl]
     exact visitCorrection_step _ (hL _) _ (zero _) _
   · intro s _ neq
-    rw [visits_extend h skip hs a t ok,if_neg neq,add_zero,sub_self]
+    rw [visits_extend h skip hs a t ok,ite_eq_right neq,add_zero,sub_self]
   · simp
 
 theorem visitPot_bound [DecidableEq S] (L : S → ℕ) (hL : ∀ s, 0 < L s)

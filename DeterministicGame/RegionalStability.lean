@@ -98,7 +98,7 @@ theorem cellTarget_mem_featureHull_of_balancedModes (r : ℝ) (C : Finset S)
   have he (j : J) : excess G (w j) C m d = 0 := by
     have hcap (i : I) (a : G.Action i (s j)) : max (0 : ℝ) (cap G (w j) m i a - d i) = 0 :=
       max_eq_left (sub_nonpos.2 ((hm j).2.2.2 i a))
-    simp only [excess, if_pos (hm j).2.1, (hm j).2.2.1, hcap, Finset.sum_const_zero, add_zero]
+    simp only [excess, ite_eq_left (hm j).2.1, (hm j).2.2.1, hcap, Finset.sum_const_zero, add_zero]
   funext x
   rcases x with t | (i | _)
   · simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, z, feature, cellTarget] using hflow t

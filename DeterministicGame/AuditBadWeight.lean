@@ -87,7 +87,7 @@ theorem badWeight_le_challenge (θ : ℝ≥0∞) (hθ : θ < 1) (m : ℝ) (hm : 
     intro a
     rw [add_sub_add_left_eq_sub]
     by_cases good : Admissible θ (G.transition h.current a) (selectedRow G K L M π h a)
-    · rw [if_pos good, auditPayoff, auditPayoff, auditTestWeight]
+    · rw [ite_eq_left good, auditPayoff, auditPayoff, auditTestWeight]
       have hreport : reportLaw G K L M φ h a = reportLaw G K L M π h a :=
         challenge_good_law G K L M θ hθ m hm π i h a good
       have hselect : selectorPolicy G K L M φ h a = selectorPolicy G K L M π h a :=
@@ -99,10 +99,10 @@ theorem badWeight_le_challenge (θ : ℝ≥0∞) (hθ : θ < 1) (m : ℝ) (hm : 
       apply mean_mono
       intro t
       by_cases hb : ∀ j, b j = none
-      · simpa only [roundContinuation, if_pos hb] using ih (h.extend a t t.property)
-      · simp only [roundContinuation, if_neg hb, sub_self, zero_add]
+      · simpa only [roundContinuation, ite_eq_left hb] using ih (h.extend a t t.property)
+      · simp only [roundContinuation, ite_eq_right hb, sub_self, zero_add]
         exact mul_nonneg (by unfold paymentBound; positivity) (Nat.cast_nonneg _)
-    · rw [if_neg good]
+    · rw [ite_eq_right good]
       have hlo := auditPayoff_challenge_lower G K L M θ hθ m hm π i n h a good
         (challengingStrategy G K L M θ hθ m hm π i)
         (challenging_report_of_bad G K L M θ hθ m hm π i h a good) hK hscale

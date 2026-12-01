@@ -157,10 +157,10 @@ theorem implement [Nonempty I] {h : G.History} (T : PublicTree G h) (σ : G.Prof
         η + (if l ∈ bad then 2*M else 0) := by
       rw [hhon, terminalAverage]
       by_cases ht : l ∈ bad
-      · rw [if_pos ht]
+      · rw [ite_eq_left ht]
         linarith only [(abs_sub _ _).trans (add_le_add
           ((abs_nominalAverage_le (π l) i (N - (T.terminal l).length) (T.terminal l)).trans hM) (hb l i)), hη]
-      · simpa only [if_neg ht, add_zero] using (hπ l _ (hrem l)).1 ht i
+      · simpa only [ite_eq_right ht, add_zero] using (hπ l _ (hrem l)).1 ht i
     have upper := mean_error T (T.restrictProfile σ) (T.terminalAverage installed i N) (fun l ↦ b l i)
       bad η (2*M) (fun l ↦ by linarith only [(abs_le.1 (leafBound l)).2])
     have lower := mean_error T (T.restrictProfile σ) (fun l ↦ b l i) (T.terminalAverage installed i N)
@@ -178,9 +178,9 @@ theorem implement [Nonempty I] {h : G.History} (T : PublicTree G h) (σ : G.Prof
         d l i + η + (if l ∈ wrongly then 2*M else 0) := by
       rw [hdev, terminalAverage]
       by_cases ht : l ∈ wrongly
-      · rw [if_pos ht]
+      · rw [ite_eq_left ht]
         linarith only [(abs_le.1 (abs_nominalAverage_le (G.revise (π l) i τ) i (N - (T.terminal l).length) (T.terminal l))).2, hd l i, hM, hη]
-      · rw [if_neg ht, add_zero]
+      · rw [ite_eq_right ht, add_zero]
         have he : l ∉ bad ∨ i = label l := by
           by_cases hm : l ∈ bad
           · exact Or.inr (Classical.not_not.mp (fun hn ↦ ht (Finset.mem_filter.2 ⟨hm, Ne.symm hn⟩)))

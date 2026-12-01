@@ -40,11 +40,11 @@ private theorem adversary_error_reindex (bad : Finset A) (label : J → I) (law 
   intro i _
   by_cases he : i = d a
   · subst i
-    simp only [ne_eq, not_true_eq_false, if_false]
+    simp only [ne_eq, not_true_eq_false, ite_false]
     apply Finset.sum_eq_zero
     intro j _
     by_cases hj : label j = d a <;> simp [hj]
-  · rw [if_pos he]
+  · rw [ite_eq_left he]
     rw [labelMass, Finset.sum_filter]
     apply Finset.sum_congr rfl
     intro j _
@@ -73,10 +73,10 @@ private theorem mixed_label_rule (bad : Finset A) (label : J → I) (law : J →
       apply Finset.sum_le_sum
       intro i _
       by_cases he : i ≠ d a
-      · rw [if_pos he, ← min_eq_left (hd a _)]
+      · rw [ite_eq_left he, ← min_eq_left (hd a _)]
         exact Finset.single_le_sum (fun j _ ↦ le_min (hMass i a) (hMass j a))
           (Finset.mem_filter.2 ⟨Finset.mem_univ _, he⟩)
-      · rw [if_neg he]
+      · rw [ite_eq_right he]
         exact Finset.sum_nonneg (fun j _ ↦ le_min (hMass i a) (hMass j a))
     _ = ∑ i, ∑ j with i ≠ j, ∑ a ∈ bad, min (m i a) (m j a) := by
       rw [Finset.sum_comm]
@@ -98,7 +98,7 @@ labeling that controls all of the original adversary choices. -/
 theorem finite_timeout_label [Nonempty I] [Nonempty J]
     (bad : Finset A) (label : J → I) (law : J → A → ℝ) (hLaw : ∀ j a, 0 ≤ law j a)
     (B : ℝ) (hB : 0 ≤ B)
-    (pair : ∀ q ∈ stdSimplex ℝ J, ∀ i j, i ≠ j →
+    (pair : ∀ q ∈ probabilitySimplex J, ∀ i j, i ≠ j →
       (∑ a ∈ bad, min (labelMass label law q i a) (labelMass label law q j a)) ≤ B) :
     ∃ d : A → I, ∀ j, timeoutError bad label law d j ≤ 2 * (Fintype.card I : ℝ)^2 * B := by
   classical

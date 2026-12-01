@@ -70,9 +70,9 @@ private theorem nominalTable_pure (i : I) (s : S) (x : StateProduct (E₀) s)
   have erased : ∀ w : TableAction G θ hθ s, physicalAction G θ hθ (e (a, w)) = a := fun _ ↦ rfl
   simp only [z, entry, term, erased]
   by_cases hb : a i = b
-  · simp only [if_pos hb, mul_assoc, ← Finset.sum_mul, total, one_mul]
+  · simp only [ite_eq_left hb, mul_assoc, ← Finset.sum_mul, total, one_mul]
     congr 3
-  · simp only [if_neg hb, Finset.sum_const_zero]
+  · simp only [ite_eq_right hb, Finset.sum_const_zero]
 
 set_option backward.isDefEq.respectTransparency false in
 theorem nominalTable_weightedStep (i : I) (δ : ℝ) (u : S → ℝ) :

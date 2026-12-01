@@ -41,7 +41,7 @@ private theorem rowContinuation_add_const (hθ : θ < 1) (h : G.History)
   have eq (t : S) : (Q.row h a t).toReal * feasibleContinuation G h (fun k ↦ f k + c) a t =
       (Q.row h a t).toReal * feasibleContinuation G h f a t + (Q.row h a t).toReal * c := by
     by_cases ht : G.transition h.current a t ≠ 0
-    · simp only [feasibleContinuation, dif_pos ht, mul_add]
+    · simp only [feasibleContinuation, dite_eq_left ht, mul_add]
     · have hzero := (Q.row_eq_zero_iff hθ h a t).2 (not_ne_iff.mp ht)
       simp [hzero]
   simp only [rowContinuation, eq, Finset.sum_add_distrib, ← Finset.sum_mul, mass, one_mul]
@@ -256,7 +256,7 @@ theorem ContinuationLimits.stopping_cost_le {H : ℕ → ℕ}
         apply Finset.sum_congr rfl
         intro t _
         by_cases ht : G.transition h.current a t ≠ 0
-        · rw [feasibleContinuation, dif_pos ht, Game.History.current_extend]
+        · rw [feasibleContinuation, dite_eq_left ht, Game.History.current_extend]
         · have hz := (Q.row_eq_zero_iff hθ h a t).2 (not_ne_iff.mp ht)
           simp [hz]
       let f (a : G.JointAction h.current) := ∑ t, (Q.row h a t).toReal * u i t

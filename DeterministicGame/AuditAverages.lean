@@ -27,7 +27,7 @@ theorem mean_map {A B : Type} [Fintype A] [Fintype B] (p : PMF A) (g : A → B)
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro a _
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 theorem mean_pure {A : Type} [Fintype A] (b : A) (f : A → ℝ) :
     mean (PMF.pure b) f = f b := by

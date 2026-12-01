@@ -33,7 +33,7 @@ theorem decode_frame_stage (z : G.Stage) (n : ℕ) (hn : n ≤ d) :
   | zero => cases z; rfl
   | succ k =>
     have hk : k < d := hn
-    have hs : frame G next d z (k + 1) = .inr (z, ⟨k, hk⟩) := dif_pos hk
+    have hs : frame G next d z (k + 1) = .inr (z, ⟨k, hk⟩) := dite_eq_left hk
     generalize frameAction G next d z (k + 1) hn = a
     revert a
     rw [hs]
@@ -132,7 +132,7 @@ noncomputable def encodeHistory
       have hp := blockPrefix_decode G next d schedule z k.val k.property.1 (d + 1) le_rfl
       have hk : k.val.past.filterMap (decodeStage G next d schedule) = xs := k.property.2
       refine hp.trans ?_
-      simpa only [if_neg (Nat.succ_ne_zero d)] using congrArg (· ++ [z]) hk
+      simpa only [ite_eq_right (Nat.succ_ne_zero d)] using congrArg (· ++ [z]) hk
 
 theorem encodeHistory_injective
     (hnext : ∀ (z : G.Stage), G.transition z.1 z.2 = PMF.pure (next z)) :
@@ -206,7 +206,7 @@ theorem project_liftPolicy
       (encodeHistory G next d schedule hnext (Classical.choose hex)).property.1
   unfold projectPolicy
   change Eq.mp (congrArg F k.property.1) (liftPolicy G next d schedule hnext i π τ k.val) = _
-  rw [liftPolicy, dif_pos hex]
+  rw [liftPolicy, dite_eq_left hex]
   exact roundtrip (Classical.choose hex) hc hs
 
 #print axioms project_liftPolicy

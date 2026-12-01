@@ -72,7 +72,7 @@ theorem score_abs_le_one (p : PMF S) (t : S) (b : Report S) :
     by_cases h : t = k
     all_goals
       apply abs_le.mpr
-      simp only [reportScore, h, if_true, if_false]
+      simp only [reportScore, h, ite_true, ite_false]
       constructor <;> linarith [hp k]
 
 /-- A truthful selector has zero mean score for each fixed report. -/
@@ -105,8 +105,8 @@ omit [Fintype S] in
 theorem repair_admissible (θ : ℝ≥0∞) (p q : PMF S) : Admissible θ p (repair θ p q) := by
   classical
   by_cases ha : Admissible θ p q
-  · rwa [repair, if_pos ha]
-  · rw [repair, if_neg ha]
+  · rwa [repair, ite_eq_left ha]
+  · rw [repair, ite_eq_right ha]
     exact admissible_self p
 
 /-- A bad relative row on the nominal support has a profitable signed report.

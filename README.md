@@ -48,11 +48,13 @@ All three assertions use the full class of independently randomized behavioral s
 
 The main declaration is `DeterministicGame.fullReduction`. The declaration `DeterministicGame.exists_deterministic_simulator_counterexample` gives the counterexample implication for an individual game. The detailed proof notes trace the dependencies, including the uniform minmax punishments, the monitored strategies for closed regions, and the fixed-tolerance estimates. [Lean theorems](DeterministicGame/DeterministicReduction.lean) · [Proof notes](PROOF.md)
 
-All 171 Lean modules passed a serial replay with warnings treated as errors. The two declarations depend transitively only on `propext`, `Classical.choice`, and `Quot.sound`. The project pins Lean 4.33.1 and Mathlib commit `0df444a360eaa60ab8c11dca51a86af692955474`. To build from the project root with Elan installed, run
+The standalone statement defines expected finite-horizon payoffs by recursion on feasible public histories. The Solution proves that those payoffs agree with the trajectory-based definition and derives both the reduction and the counterexample implication. Comparator selects both declarations. [Challenge](Challenge.lean) · [Solution](Solution.lean) · [Comparator configuration](comparator.json)
+
+All 173 Lean modules passed a serial replay on Lean 4.35.0 without warnings. Both Solution declarations use only `propext`, `Classical.choice`, and `Quot.sound` transitively. The project pins Mathlib commit `56a005855ea17e0b0958f73ec801ae140b0a1679`. To build from the project root with Elan installed, run
 
 ```sh
 lake exe cache get
-lake --wfail build DeterministicGame
+lake --wfail build Solution Challenge
 ```
 
-The vendored game definitions and Sturm–Tarski backport retain their original Apache-2.0 licenses. The license for new material is pending review. [Frozen Formal Conjectures source](https://github.com/google-deepmind/formal-conjectures/commit/326cddb8eee07ae19c82d4adee81af8288eac55b) · [Vendored license](FormalConjecturesForMathlib/LICENSE) · [Sturm–Tarski provenance](SturmTarskiBackport/README.md)
+The game definitions are adapted from the frozen Formal Conjectures source. They and the Sturm–Tarski backport retain their original Apache-2.0 licenses. The license for new material is pending review. [Frozen Formal Conjectures source](https://github.com/google-deepmind/formal-conjectures/commit/326cddb8eee07ae19c82d4adee81af8288eac55b) · [Vendored license](FormalConjecturesForMathlib/LICENSE) · [Sturm–Tarski provenance](SturmTarskiBackport/README.md)

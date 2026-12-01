@@ -72,7 +72,7 @@ theorem honest_fold_eq_integral (F : G.History → ℝ) (R : ℝ) (bound : ∀ k
       induction n generalizing h with
       | zero => simp [truncatedAccount, B]
       | succ n ih =>
-        simp only [truncatedAccount, if_false] at ih ⊢
+        simp only [truncatedAccount, ite_false] at ih ⊢
         exact congrArg (honestBellman Q σ h) (funext ih)
     rw [hs, ih (B F) (honestBellman_norm_le Q hθ σ F R bound)]
     let μ := Q.lawFrom hθ h σ
@@ -118,7 +118,7 @@ theorem exists_terminal_assignment {H : ℕ → ℕ}
       ∃ C : Finset S, h.current ∈ C ∧ pair h ∈ regionalMenu G θ.toReal M C m ∧
         ∀ i, |L.honest h i - (pair h).1 i| ≤ 3*η ∧ (pair h).2 i ≤ L.reply h i + 3*η := by
     refine ⟨Classical.choose hg, (Classical.choose_spec hg).1, ?_⟩
-    simpa only [pair, dif_pos hg] using Classical.choose_spec ((Classical.choose_spec hg).2)
+    simpa only [pair, dite_eq_left hg] using Classical.choose_spec ((Classical.choose_spec hg).2)
   let leaf : TerminalAssignment G θ.toReal M m := {
     value := fun h ↦ (pair h).1
     ceiling := fun h ↦ (pair h).2
@@ -156,17 +156,17 @@ theorem exists_terminal_assignment {H : ℕ → ℕ}
     change (pair h).2 i ≤ L.reply h i + 3*η
     by_cases hg : Good h
     · exact (chooseGood h hg).choose_spec.2.2 i |>.2
-    · simp only [pair, dif_neg hg]
+    · simp only [pair, dite_eq_right hg]
       linarith only [floor h i, hη]
   · intro h i
     change L.honest h i - 3*η - 2*G.rewardBound * timeout h ≤ (pair h).1 i
     by_cases hg : Good h
     · have he := (abs_le.mp ((chooseGood h hg).choose_spec.2.2 i).1).2
-      simp only [timeout, if_pos hg, mul_zero, sub_zero]
+      simp only [timeout, ite_eq_left hg, mul_zero, sub_zero]
       linarith
     · have hu := (abs_le.mp (L.honest_bound h i)).2
       have hm := (abs_le.mp (bound i h.current)).1
-      simp only [timeout, if_neg hg, mul_one, pair, dif_neg hg]
+      simp only [timeout, ite_eq_right hg, mul_one, pair, dite_eq_right hg]
       linarith
 
 #print axioms exists_terminal_assignment

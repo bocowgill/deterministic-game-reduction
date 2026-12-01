@@ -42,7 +42,7 @@ theorem adjustedReward_mean (F : I → G.History → ℝ) (i : I) (h : G.History
     G.reward i h.current a + feasibleContinuation G h (F i) a t
   have e (o : PublicOutcome G h) :
       f o.1 o.2.1 = G.reward i h.current o.1+F i (o.history G) := by
-    simp only [f, feasibleContinuation,dif_pos o.2.2, PublicOutcome.history]
+    simp only [f, feasibleContinuation,dite_eq_left o.2.2, PublicOutcome.history]
   simp_rw [← e]
   rw [nominal_outcomeMass_sum_eq G σ h f]
   apply Finset.sum_congr rfl
@@ -71,7 +71,7 @@ theorem alarmLabel_unsupported (σ : G.Profile) (h : G.History) (a : G.JointActi
     (crossed : I → Prop) (existence : ∃ i, σ i h (a i) = 0) :
     ∃ i, alarmLabel σ h a crossed = some i ∧ σ i h (a i) = 0 := by
   classical
-  exact ⟨Classical.choose existence, by simp only [alarmLabel,dif_pos existence],
+  exact ⟨Classical.choose existence, by simp only [alarmLabel,dite_eq_left existence],
     Classical.choose_spec existence⟩
 
 omit [Fintype S] in
@@ -101,10 +101,10 @@ theorem alarmLabel_none (σ : G.Profile) (h : G.History) (a : G.JointAction h.cu
     obtain ⟨k,hk,_⟩ := alarmLabel_unsupported σ h a crossed ⟨j,hj⟩
     rw [pick] at hk
     simp at hk
-  simp only [alarmLabel,dif_neg h] at pick
+  simp only [alarmLabel,dite_eq_right h] at pick
   have hb : ¬∃ j, crossed j := by
     intro e
-    simp only [dif_pos e,reduceCtorEq] at pick
+    simp only [dite_eq_left e,reduceCtorEq] at pick
   exact ⟨fun e ↦ h ⟨i,e⟩,fun e ↦ hb ⟨i,e⟩⟩
 
 variable [Nonempty I]
@@ -140,7 +140,7 @@ theorem alarmRecord_frozen (C : Finset S) (σ : G.Profile) (F : I → G.History 
     (found : (alarmRecord C σ F B v h).mark = some q) :
     alarmRecord C σ F B v (o.history G) = alarmRecord C σ F B v h := by
   rw [alarmRecord_step]
-  simp only [alarmAdvance,found,Option.isSome_some,if_true]
+  simp only [alarmAdvance,found,Option.isSome_some,ite_true]
 
 /-- Install the continuation selected by the first public alarm. -/
 def installedAlarm (C : Finset S) (σ : G.Profile) (F : I → G.History → ℝ) (B v : ℝ)

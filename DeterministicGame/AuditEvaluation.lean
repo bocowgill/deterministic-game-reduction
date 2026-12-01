@@ -64,7 +64,7 @@ theorem total_succ (π : (E).Profile) (i : Option I) (n : ℕ) (k : (E).History)
   rw [hs, Finset.sum_eq_single (next G k.current a)]
   · rw [PMF.pure_apply_self, ENNReal.toReal_one, one_mul]
     unfold feasibleContinuation
-    rw [dif_pos (by rw [hs, PMF.pure_apply_self]; exact one_ne_zero)]
+    rw [dite_eq_left (by rw [hs, PMF.pure_apply_self]; exact one_ne_zero)]
     rfl
   · intro t _ ht
     simp [PMF.pure_apply, ht]
@@ -182,9 +182,9 @@ theorem audit_total_succ (π : (E).Profile) (i : Option I) (n : ℕ) (h : G.Hist
   funext t
   by_cases hb : ∀ j, b j = none
   · have he : b = fun _ ↦ none := funext hb
-    rw [auditContinuation, if_pos hb, he, encodeHistory_extend]
+    rw [auditContinuation, ite_eq_left hb, he, encodeHistory_extend]
     rfl
-  · rw [auditContinuation, if_neg hb]
+  · rw [auditContinuation, ite_eq_right hb]
     apply total_settled
     have hn (s : State G) (hs : s = inspect G (zAt G h a)) :
         next G s (hs.symm ▸ auditAction G K L M (zAt G h a) t b) =
@@ -264,9 +264,9 @@ theorem roundTotal_succ (π : (E).Profile) (i : Option I) (n : ℕ) (h : G.Histo
   apply congrArg (mean (selectorPolicy G K L M π h a))
   funext t
   by_cases hb : ∀ j, b j = none
-  · rw [auditContinuation, roundContinuation, if_pos hb, if_pos hb]
+  · rw [auditContinuation, roundContinuation, ite_eq_left hb, ite_eq_left hb]
     rfl
-  · rw [auditContinuation, roundContinuation, if_neg hb, if_neg hb, Nat.cast_mul, Nat.cast_ofNat]
+  · rw [auditContinuation, roundContinuation, ite_eq_right hb, ite_eq_right hb, Nat.cast_mul, Nat.cast_ofNat]
     ring
 
 #print axioms even_average_eq_roundTotal

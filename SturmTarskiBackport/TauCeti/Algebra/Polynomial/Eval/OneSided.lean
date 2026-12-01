@@ -10,7 +10,7 @@ public import SturmTarskiBackport.TauCeti.Algebra.Polynomial.Eval.Sign
 public import SturmTarskiBackport.TauCeti.Algebra.Polynomial.LinearFactor
 public import SturmTarskiBackport.TauCeti.Algebra.Polynomial.Thom
 public import Mathlib.Algebra.Polynomial.FieldDivision
-public import Mathlib.Data.Sign.Basic
+public import Mathlib.Basic.Sign.Basic
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Topology.Instances.Sign

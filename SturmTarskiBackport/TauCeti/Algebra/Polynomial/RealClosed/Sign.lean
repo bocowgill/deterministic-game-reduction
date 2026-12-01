@@ -8,7 +8,7 @@ module
 
 public import SturmTarskiBackport.TauCeti.FieldTheory.RealClosure.IVT
 public import SturmTarskiBackport.TauCeti.Algebra.Polynomial.Eval.OneSided
-public import Mathlib.Data.Sign.Basic
+public import Mathlib.Basic.Sign.Basic
 import SturmTarskiBackport.TauCeti.Data.Finset.Jumps
 
 /-! # Polynomial signs between roots in a real closed field

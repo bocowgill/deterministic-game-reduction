@@ -169,8 +169,8 @@ theorem exists_transportCertificate (M M₀ : ℝ) (hM : 0 ≤ M) (s₀ : S) (m�
             ⟨(hw i).1,(hw i).2.2⟩ ⟨hh.1,hh.2.2⟩ hh.2.1
             (by linarith only [(abs_le.1 (floor i e.2)).1]) hε.le ds le_rfl
           have hl := legal.2.1
-          simpa only [T,if_neg ht,W,Pi.add_apply,Pi.sub_apply,Pi.smul_apply,smul_eq_mul,
-            rowRatio,adaptiveChild,dif_pos ht,adjustedCeiling] using hl
+          simpa only [T,ite_eq_right ht,W,Pi.add_apply,Pi.sub_apply,Pi.smul_apply,smul_eq_mul,
+            rowRatio,adaptiveChild,dite_eq_left ht,adjustedCeiling] using hl
       have absw (i : I) : |w i| ≤ M := abs_le.2 ⟨(hw i).1,(hw i).2.2⟩
       have abz (e : TreeOutcome G h.current) (i : I) : |adaptiveChild h Z w e i| ≤ M := by
         unfold adaptiveChild
@@ -179,7 +179,7 @@ theorem exists_transportCertificate (M M₀ : ℝ) (hM : 0 ≤ M) (s₀ : S) (m�
         · exact absw i
       obtain ⟨H,hH,hU,hK⟩ := est hθ hbandL Q σ h w δ Z T
         (shifted_orthant m m₀ ε δ (by linarith only [hδ,show ε=δ/2 from rfl]) floor M _ _ hw)
-        hT (fun e ht ↦ if_neg ht)
+        hT (fun e ht ↦ ite_eq_right ht)
         (fun e t ht ↦ in_transportBox M δ w (adaptiveChild h Z w e) hM ⟨hδ.le,hδ₁⟩ absw (abz e) t ht) dev
       obtain ⟨hB,hquad⟩ := adaptive_quad_drift Q hθ σ M h w Z (fun i ↦ (hw i).2.2) dev
       exact ⟨H,_,hH,hB,hU,by linarith only [hK],hquad⟩)

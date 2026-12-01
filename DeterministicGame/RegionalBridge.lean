@@ -102,7 +102,7 @@ theorem support_rectangle_closed (r : ℝ) (hr : r < 1) (C : Finset S)
     have hp : (∏ i, c i) * tupleWeight G (w n) a ≤ tupleWeight G (w n) b := by
       unfold tupleWeight
       rw [← Finset.prod_mul_distrib]
-      exact Finset.prod_le_prod (fun i _ ↦ mul_nonneg (hc i).le ((hw n).1.1 ⟨i,a i⟩)) (fun i _ ↦ hn i)
+      exact Finset.prod_le_prod₀ (fun i _ ↦ mul_nonneg (hc i).le ((hw n).1.1 ⟨i,a i⟩)) (fun i _ ↦ hn i)
     have hq := (rowMass_bounds (hw n) b B).1
     calc
       _ = ((∏ i, c i) * tupleWeight G (w n) a) * ((1-r) * nominalMass b B) := by
@@ -138,7 +138,7 @@ theorem mixIntoMode_admissible {r : ℝ} {v : LocalMode G s}
   · change (∑ b : G.Action i s, ((1-l) * v.1 ⟨i,b⟩ +
       l * (if a i = b then 1 else 0))) = 1
     simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hlegal.2 i, Finset.sum_ite_eq,
-      Finset.mem_univ, if_true, mul_one]
+      Finset.mem_univ, ite_true, mul_one]
     ring
 
 omit [Fintype I] [Fintype S] in
@@ -204,7 +204,7 @@ theorem mixIntoMode_closed_crossing {r : ℝ} (hr : r < 1)
       intro i _
       have hu := mul_nonneg (sub_nonneg.mpr hl₁) (hv'.1 ⟨i,a i⟩)
       change 0 < (1-l) * v.1 ⟨i,a i⟩ + l * (if a i = a i then 1 else 0)
-      simp only [if_true, mul_one]
+      simp only [ite_true, mul_one]
       linarith only [hu, hl]
     have hrow : 0 < rowMass w a B :=
       (mul_pos (sub_pos.mpr hr) cross).trans_le (rowMass_bounds hw a B).1
@@ -331,7 +331,7 @@ private theorem recordSuccessorMass_eq_hazard {θ : ℝ≥0∞} (Q : RelativeRow
     (hin : (ω n).1.current ∈ A) :
     (∑ t ∈ B, successor G (recordMode Q σ (ω n).1) t) = Q.stateCutHazard σ ω A B n := by
   classical
-  rw [RelativeRows.stateCutHazard, if_pos hin]
+  rw [RelativeRows.stateCutHazard, ite_eq_left hin]
   simp only [successor, recordMode_tupleWeight]
   rfl
 

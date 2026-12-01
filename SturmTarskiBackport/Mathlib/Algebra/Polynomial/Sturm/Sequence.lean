@@ -81,7 +81,7 @@ lemma sturmSeq_zero_left (q : K[X]) :
 `q` and `-p % q`. -/
 lemma sturmSeq_cons {p q : K[X]} (hp : p ≠ 0) :
     sturmSeq p q = p :: sturmSeq q (-p % q) := by
-  rw [sturmSeq, if_neg hp]
+  rw [sturmSeq, ite_eq_right hp]
 
 @[simp]
 lemma sturmSeq_eq_nil_iff {p q : K[X]} :
@@ -132,10 +132,5 @@ lemma dvd_of_mem_sturmSeq {d p q s : K[X]} (hp : d ∣ p) (hq : d ∣ q)
     rcases hs with rfl | hs
     · exact hp
     · exact ih hq ((EuclideanDomain.dvd_mod_iff hq).mpr (dvd_neg.mpr hp)) hs
-
-omit [DecidableEq K] in
-/-- Division on the older Mathlib pin commutes with negation of the dividend. -/
-theorem neg_mod (p q : K[X]) : (-p) % q = -(p % q) := by
-  simp only [mod_def, neg_modByMonic]
 
 end Polynomial

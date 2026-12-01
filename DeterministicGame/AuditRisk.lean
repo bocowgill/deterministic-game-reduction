@@ -117,8 +117,8 @@ private theorem auditPayoff_penalty_bound (π : (E).Profile) (i : I)
   apply mean_le_const
   intro t
   by_cases hb : ∀ j, b j = none
-  · simpa only [roundContinuation, if_pos hb] using ih (h.extend a t t.property)
-  · simp only [roundContinuation, if_neg hb]
+  · simpa only [roundContinuation, ite_eq_left hb] using ih (h.extend a t t.property)
+  · simp only [roundContinuation, ite_eq_right hb]
     have hu := (abs_le.mp (abs_receipt_le G K L M i (zAt G h a, t, b) hK hM)).2
     have hn := mul_nonneg (Nat.cast_nonneg (α := ℝ) n) hM
     nlinarith only [mul_le_mul_of_nonneg_left hu (Nat.cast_nonneg (α := ℝ) n), hn]

@@ -134,7 +134,7 @@ def frameAction (z : G.Stage) (n : ℕ) (hn : n ≤ d) :
     | some i => exact z.2 i
   | succ k =>
     have hk : k < d := hn
-    simp only [frame, dif_pos hk]
+    simp only [frame, dite_eq_left hk]
     cases i <;> exact ()
 
 theorem advance_frame (z : G.Stage) (n : ℕ) (hn : n ≤ d) :
@@ -148,7 +148,7 @@ theorem advance_frame (z : G.Stage) (n : ℕ) (hn : n ≤ d) :
     simp only [frame, advance, hz]
   | succ k =>
     have hk : k < d := hn
-    have hs : frame G next d z (k + 1) = .inr (z, ⟨k, hk⟩) := dif_pos hk
+    have hs : frame G next d z (k + 1) = .inr (z, ⟨k, hk⟩) := dite_eq_left hk
     generalize frameAction G next d z (k + 1) hn = a
     revert a
     rw [hs]
@@ -165,7 +165,7 @@ theorem frame_prize (schedule : G.Stage → Fin (d + 1) → Option I)
     rfl
   | succ k =>
     have hk : k < d := hn
-    have hs : frame G next d z (k + 1) = .inr (z, ⟨k, hk⟩) := dif_pos hk
+    have hs : frame G next d z (k + 1) = .inr (z, ⟨k, hk⟩) := dite_eq_left hk
     generalize frameAction G next d z (k + 1) hn = a
     revert a
     rw [hs]

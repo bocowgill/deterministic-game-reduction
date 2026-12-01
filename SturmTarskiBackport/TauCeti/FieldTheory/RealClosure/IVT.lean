@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.Polynomial.Order
+public import Mathlib.Topology.Algebra.Polynomial
 
 /-! # Root-free polynomial sign constancy over the reals -/
 

@@ -38,7 +38,7 @@ private theorem cutCharge_sink (a : ∀ s, A s) (s : S) (sink : PolicySink P a s
   apply Finset.sum_eq_zero
   intro t _
   by_cases e : 0 < P s (a s) t
-  · simp only [if_pos (policy_sink_no_cut P a s t sink ng e),mul_zero]
+  · simp only [ite_eq_left (policy_sink_no_cut P a s t sink ng e),mul_zero]
   · simp only [le_antisymm (le_of_not_gt e) (ng s (a s) t),zero_mul]
 
 omit [∀ s, Fintype (A s)] [∀ s, Nonempty (A s)] in

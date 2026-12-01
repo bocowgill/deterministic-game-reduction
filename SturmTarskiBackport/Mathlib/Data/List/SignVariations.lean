@@ -7,7 +7,7 @@ Authors: Tomaz Mascarenhas
 module
 
 public import Mathlib.Data.List.Destutter
-public import Mathlib.Data.Sign.Basic
+public import Mathlib.Basic.Sign.Basic
 
 /-!
 # Sign variations of a list
@@ -93,8 +93,8 @@ lemma signVariations_cons_cons_of_ne_zero {a b : α} (as : List α) (ha : a ≠ 
     simp
   simp only [signVariations, hf1, hf2, destutter_cons_cons, ← destutter_cons']
   by_cases h : sign a = sign b
-  · rw [if_neg (not_not.mpr h), if_pos h, h, add_zero]
-  · rw [if_pos h, if_neg h, length_cons]
+  · rw [ite_eq_right (not_not.mpr h), ite_eq_left h, h, add_zero]
+  · rw [ite_eq_left h, ite_eq_right h, length_cons]
     omega
 
 /-- `signVariations` only depends on the signs of the entries. -/

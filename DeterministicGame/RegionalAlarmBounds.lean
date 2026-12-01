@@ -66,7 +66,7 @@ theorem label_sum_bound (ρ : G.Profile) (J : Finset I) (α : ℝ)
     split_ifs with ex
     · obtain ⟨j,hj,yes⟩ := ex
       let t : A := ⟨j,hj⟩
-      have e : (if R.labeled t.1 h then (1:ℝ) else 0) = 1 := if_pos yes
+      have e : (if R.labeled t.1 h then (1:ℝ) else 0) = 1 := ite_eq_left yes
       exact e.symm.le.trans (Finset.single_le_sum (f := fun j : A ↦ if R.labeled j.1 h then (1:ℝ) else 0)
         (fun j _ ↦ by split_ifs <;> norm_num) (Finset.mem_univ t))
     · exact Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> norm_num
@@ -106,8 +106,8 @@ theorem wrong_mass_upper (ρ : G.Profile) (s : S) (N : ℕ) (i : I) (α : ℝ) (
     · obtain ⟨j,hji,hj⟩ := ha
       have one : R.wrong i h := ⟨j,hji,hj⟩
       have two : ∃ j ∈ J, R.labeled j h := ⟨j,Finset.mem_erase.2 ⟨hji,Finset.mem_univ _⟩,hj⟩
-      rw [if_pos one,if_pos two]
-    · rw [if_neg ha]
+      rw [ite_eq_left one,ite_eq_left two]
+    · rw [ite_eq_right ha]
       split_ifs <;> norm_num
   exact cmp.trans (q.trans (mul_le_mul_of_nonneg_right
     (Nat.cast_le.2 (Finset.card_le_card (Finset.erase_subset _ _))) hα))
@@ -159,11 +159,11 @@ theorem tail_after_bound (m : I → S → ℝ) (d : I → ℝ) (M η : ℝ) (H :
             linarith only [(abs_le.1 (hm i h.current)).1,hη]) n₀
           linarith only [nm,cost,hb,scalar]
       · have wrong : R.wrong i h := ⟨j,ji,h,e⟩
-        rw [if_pos wrong,mul_one]
+        rw [ite_eq_left wrong,mul_one]
         have cost := mul_le_mul_of_nonneg_left (show -M ≤ m i h.current+η by
           linarith only [(abs_le.1 (hm i h.current)).1,hη]) n₀
         linarith only [hb,cost,extra]
-    · have cap : R.tailCap m d M i h = M := by simp only [tailCap,e,if_neg eq]
+    · have cap : R.tailCap m d M i h = M := by simp only [tailCap,e,ite_eq_right eq]
       rw [cap]
       have cost := mul_nonneg n₀ hη
       linarith only [hb,cost,extra,scalar]

@@ -63,11 +63,11 @@ theorem physicalContinuation_good (π : (E).Profile) (hθ : θ < 1) (σ : G.Prof
         (correctedRows G K L M θ π).historyTotal hθ σ i n (h.extend a t t.property)) := by
   classical
   unfold physicalContinuation
-  have hrow : (correctedRows G K L M θ π).row h a = selectedRow G K L M π h a := if_pos good
+  have hrow : (correctedRows G K L M θ π).row h a = selectedRow G K L M π h a := ite_eq_left good
   rw [hrow, selectedRow, mean_map]
   apply congrArg (mean (selectorPolicy G K L M π h a))
   funext t
-  exact dif_pos t.property
+  exact dite_eq_left t.property
 
 theorem auditPayoff_abs_le (π : (E).Profile) (i : I) (hK : 0 ≤ K) (hM : 0 ≤ M)
     (bound : physicalRewardBound G M) (n : ℕ) (h : G.History) (a : G.JointAction h.current) :
@@ -119,7 +119,7 @@ theorem corrected_honest_error (π : (E).Profile) (hθ : θ < 1) (i : I)
     intro a
     simp only [flow, add_sub_add_left_eq_sub]
     by_cases good : Admissible θ (G.transition h.current a) (selectedRow G K L M π h a)
-    · rw [if_pos good, physicalContinuation_good G K L M π hθ σ i n h a good,
+    · rw [ite_eq_left good, physicalContinuation_good G K L M π hθ σ i n h a good,
         auditPayoff, auditTestWeight, ← mean_add, ← mean_mul]
       rw [← mean_const (reportLaw G K L M π h a) (mean (selectorPolicy G K L M π h a)
         (fun t ↦ Q.historyTotal hθ σ i n (h.extend a t t.property)))]
@@ -130,15 +130,15 @@ theorem corrected_honest_error (π : (E).Profile) (hθ : θ < 1) (i : I)
       apply abs_mean_le_mean
       intro t
       by_cases hb : ∀ j, b j = none
-      · simpa only [roundContinuation, if_pos hb] using ih (h.extend a t t.property)
-      · simp only [roundContinuation, if_neg hb, add_zero]
+      · simpa only [roundContinuation, ite_eq_left hb] using ih (h.extend a t t.property)
+      · simp only [roundContinuation, ite_eq_right hb, add_zero]
         rw [sub_eq_add_neg]
         refine (abs_add_le _ _).trans ?_
         rw [abs_neg, abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
         have hR := mul_le_mul_of_nonneg_left
           (abs_receipt_le G K L M i (zAt G h a, t, b) hK hM₀) (Nat.cast_nonneg (α := ℝ) n)
         linarith only [hR, physical_total_abs_le M Q hθ σ i n (h.extend a t t.property) hM]
-    · rw [if_neg good, sub_eq_add_neg]
+    · rw [ite_eq_right good, sub_eq_add_neg]
       refine (abs_add_le _ _).trans ?_
       rw [abs_neg]
       have h1 := auditPayoff_abs_le G K L M π i hK hM₀ bound n h a
@@ -218,7 +218,7 @@ theorem lifted_deviation_dominates (hθ : θ < 1) (m : ℝ) (hm : MassFloor G m)
       unfold roundContinuation
       split
       · exact ih _
-      · simp only [receipt, Function.update_self, if_true]
+      · simp only [receipt, Function.update_self, ite_true]
         exact (abs_le.mp (physical_total_abs_le M Q hθ σ i n _ hM)).2
     · have hr := (lifted_report G K L M hθ m hm π i τ h a).trans
         (challengeRule_bad G K L M θ hθ m hm π i (fun _ _ _ ↦ PMF.pure none) h a good)

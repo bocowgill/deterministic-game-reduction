@@ -77,7 +77,7 @@ def discountCurve (i : I) (δ : ℝ) : S → ℝ :=
 
 theorem discountCurve_eq (i : I) (δ : ℝ) (h : δ ∈ Ioc (0 : ℝ) 1) :
     discountCurve G i δ = discountedBellman G i δ h.1 h.2 := by
-  rw [discountCurve, dif_pos h]
+  rw [discountCurve, dite_eq_left h]
 
 theorem discountCurve_continuousOn (i : I) :
     ContinuousOn (discountCurve G i) (Ioc 0 1) := by

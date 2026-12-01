@@ -42,15 +42,15 @@ theorem nextKernel_state_event (x : G.Turn) (t : S) :
   change (Q.nextTurn hθ σ x).toMeasure {y | y.1.current = t} = _
   rw [nextTurn, PMF.toMeasure_bindOnSupport_apply _ _ (by trivial), tsum_eq_single t]
   · by_cases hzero : Q.row x.1 x.2 t = 0
-    · rw [dif_pos hzero, mul_zero]
+    · rw [dite_eq_left hzero, mul_zero]
       exact hzero.symm
-    · rw [dif_neg hzero, initialTurn_state_event σ, Game.History.current_extend,
-        if_pos rfl, mul_one]
+    · rw [dite_eq_right hzero, initialTurn_state_event σ, Game.History.current_extend,
+        ite_eq_left rfl, mul_one]
   · intro u hu
     by_cases hzero : Q.row x.1 x.2 u = 0
-    · rw [dif_pos hzero, mul_zero]
-    · rw [dif_neg hzero, initialTurn_state_event σ, Game.History.current_extend,
-        if_neg hu, mul_zero]
+    · rw [dite_eq_left hzero, mul_zero]
+    · rw [dite_eq_right hzero, initialTurn_state_event σ, Game.History.current_extend,
+        ite_eq_right hu, mul_zero]
 
 /-- The conditional probability of a measurable next-turn event equals
 the actual adaptive kernel evaluated at the current observed turn. -/
@@ -160,7 +160,7 @@ theorem condExp_crossing (h : G.History) (n : ℕ)
   filter_upwards [Q.condExp_next_event hθ σ h n B hB] with ω hω
   have hv : μ[f | Filtration.piLE n] ω = (Q.nextKernel hθ σ (ω n)).real B := hω
   by_cases ha : ω n ∈ A
-  · rw [Set.indicator_of_mem (show ω ∈ D from ha), if_pos ha]
+  · rw [Set.indicator_of_mem (show ω ∈ D from ha), ite_eq_left ha]
     exact hv
   · simp [D, ha]
 

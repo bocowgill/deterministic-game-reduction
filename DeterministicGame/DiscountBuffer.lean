@@ -46,7 +46,7 @@ theorem bufferNext_bounds {d : ℝ} (hd : 0 < d) (hd₁ : d ≤ 1) {K n : ℕ}
   by_cases hr : raw ≤ 0
   · have hq : q = 0 := by simp only [q,bufferNext,show max 0 (d*n+x) = 0 from max_eq_left hr,
       zero_div, Nat.ceil_zero]
-    rw [if_pos hq,hq,Nat.cast_zero,zero_sub]
+    rw [ite_eq_left hq,hq,Nat.cast_zero,zero_sub]
     linarith only [(abs_le.1 hx).1,hb,hd.le]
   · have he : z = raw := max_eq_right (le_of_not_ge hr)
     rw [he] at hi

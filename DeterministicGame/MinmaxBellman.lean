@@ -176,7 +176,7 @@ private theorem sum_feasible_mono (h : G.History) (a : G.JointAction h.current)
   intro t _
   by_cases he : G.transition h.current a t = 0
   · simp only [he, ENNReal.toReal_zero, zero_mul, le_refl]
-  · rw [feasibleContinuation, dif_pos he]
+  · rw [feasibleContinuation, dite_eq_left he]
     exact mul_le_mul_of_nonneg_left (bound t he) ENNReal.toReal_nonneg
 
 omit [Fintype I] in
@@ -190,7 +190,7 @@ private theorem sum_feasible_mono' (h : G.History) (a : G.JointAction h.current)
   intro t _
   by_cases he : G.transition h.current a t = 0
   · simp only [he, ENNReal.toReal_zero, zero_mul, le_refl]
-  · rw [feasibleContinuation, dif_pos he]
+  · rw [feasibleContinuation, dite_eq_left he]
     exact mul_le_mul_of_nonneg_left (bound t he) ENNReal.toReal_nonneg
 
 theorem minmaxTotal_le_bestTotal (i : I) (σ : G.Profile) (n : ℕ) (h : G.History) :

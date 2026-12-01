@@ -2,6 +2,7 @@ module
 
 public import DeterministicGame.PatchTaylor
 public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Comp
 
 /-! # Uniform derivative bounds on a compact price box -/
 

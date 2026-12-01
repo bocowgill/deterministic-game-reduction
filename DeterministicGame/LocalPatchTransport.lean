@@ -175,7 +175,7 @@ theorem exists_patchTransportEstimates (M₀ : ℝ) (m₀ : I → S → ℝ)
     rw [Game.History.current_extend]
     congr 1
     funext i
-    simp only [W,Δ,Pi.add_apply,Pi.sub_apply,adaptiveChild,dif_pos ht]
+    simp only [W,Δ,Pi.add_apply,Pi.sub_apply,adaptiveChild,dite_eq_left ht]
     ring
   have hBase (e : A) : |U e.2 W-U h.current W| ≤ 2*u*∑ j, χ j*J j e := by
     apply patch_value_difference χ (fun j ↦ J j e) _ _ _ hχ (P.partition W hWh)

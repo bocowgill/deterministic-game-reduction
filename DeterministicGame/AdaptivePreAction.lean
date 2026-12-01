@@ -45,7 +45,7 @@ theorem previousRecord_extend (k : G.History) (b : G.JointAction k.current) (u :
   have he : ∃ h : G.History, ∃ (a : G.JointAction h.current) (t : S)
       (ht : G.transition h.current a t ≠ 0), h.extend a t ht = k.extend b u hu :=
     ⟨k, b, u, hu, rfl⟩
-  rw [previousRecord, dif_pos he]
+  rw [previousRecord, dite_eq_left he]
   obtain ⟨a,t,ht,he'⟩ := Classical.choose_spec he
   exact predecessor_unique _ k a b t u ht hu he'
 
@@ -79,7 +79,7 @@ def preActionFiltration : Filtration ℕ (inferInstance : MeasurableSpace (ℕ �
   seq n := (Filtration.piLE (X := fun _ : ℕ ↦ G.History) n).comap (preActionPath G)
   mono' _ _ h := MeasurableSpace.comap_mono (Filtration.piLE.mono h)
   le' n := (MeasurableSpace.comap_mono (Filtration.piLE.le n)).trans
-    ((measurable_pi_lambda _ (fun n ↦
+    ((Measurable.of_eval (f := preActionPath G) (fun n ↦
       (measurable_of_countable (fun t : G.Turn ↦ t.1)).comp (measurable_pi_apply n))).comap_le)
 
 theorem preActionFiltration_eq (n : ℕ) :
@@ -225,9 +225,9 @@ theorem ae_state_cut_iff_hazard (h : G.History) (A B : Finset S) :
       ae_all_iff.2 (fun t ↦ Q.condExp_next_state_preAction hθ σ h n t)
     filter_upwards [hs, hall] with ω hω hvals
     by_cases ha : (ω n).1.current ∈ A
-    · rw [Set.indicator_of_mem (show ω ∈ D from ha), if_pos ha, hω, Finset.sum_apply]
+    · rw [Set.indicator_of_mem (show ω ∈ D from ha), ite_eq_left ha, hω, Finset.sum_apply]
       exact Finset.sum_congr rfl (fun t _ ↦ hvals t)
-    · rw [Set.indicator_of_notMem (show ω ∉ D from ha), if_neg ha]
+    · rw [Set.indicator_of_notMem (show ω ∉ D from ha), ite_eq_right ha]
   have hc := ae_mem_limsup_atTop_iff (ℱ := preActionFiltration G) μ hC
   have hall : ∀ᵐ ω ∂μ, ∀ n : ℕ,
       (μ[(C (n+1)).indicator (1 : (ℕ → G.Turn) → ℝ) | preActionFiltration G n]) ω =

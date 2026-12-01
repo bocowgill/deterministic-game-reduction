@@ -117,7 +117,7 @@ theorem paste_branch_here {h : G.History} (child : ∀ o : PublicOutcome G h, Pu
     rintro ⟨o, ho⟩
     have he := ho.length_le
     simp [PublicOutcome.history] at he
-  simp only [paste, dif_neg hn]
+  simp only [paste, dite_eq_right hn]
 
 theorem paste_branch_child {h k : G.History}
     (child : ∀ o : PublicOutcome G h, PublicTree G (o.history G))
@@ -127,7 +127,7 @@ theorem paste_branch_child {h k : G.History}
   classical
   let existsO : ∃ o : PublicOutcome G h, Descends (o.history G) k := ⟨o, hk⟩
   have he : Classical.choose existsO = o := Descends.unique_child (Classical.choose_spec existsO) hk
-  simp only [paste, dif_pos existsO]
+  simp only [paste, dite_eq_left existsO]
   exact congrArg (fun u ↦ (child u).paste σ (fun l ↦ π ⟨u,l⟩) i k) he
 
 theorem terminal_descends {h : G.History} (T : PublicTree G h) (l : T.Leaf) :

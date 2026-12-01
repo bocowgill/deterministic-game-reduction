@@ -73,7 +73,7 @@ theorem nextTurn_of_pure (σ : G.Profile) (x : G.Turn) (t : S)
   apply PMF.ext
   intro y
   rw [Game.nextTurn, PMF.bindOnSupport_apply, tsum_eq_single t]
-  · rw [dif_neg ht]
+  · rw [dite_eq_right ht]
     have he : G.transition x.1.current x.2 t = 1 := by rw [hp, PMF.pure_apply_self]
     rw [he, one_mul]
   · intro s hs

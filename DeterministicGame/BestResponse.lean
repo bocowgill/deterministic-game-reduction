@@ -150,7 +150,7 @@ theorem bestResponse_attains (hθ : θ < 1) (σ : G.Profile) (i : I) (deadline :
     rw [responseScore_eq]
     have hd : h.length < deadline := by omega
     have hn' : deadline - h.length - 1 = n := by omega
-    rw [bestResponse, if_pos hd, hn']
+    rw [bestResponse, ite_eq_left hd, hn']
     let b := bestAction Q σ i n h
     change (∑ a, ((PMF.pure b) a).toReal * _) = _
     rw [Finset.sum_eq_single b]

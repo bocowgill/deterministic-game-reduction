@@ -114,7 +114,7 @@ theorem abstaining_lower (π : (E).Profile) (i : I)
       unfold roundContinuation
       split
       · exact ih _
-      · simp only [receipt, Function.update_self, if_true]
+      · simp only [receipt, Function.update_self, ite_true]
         nlinarith only [hM, Nat.cast_nonneg (α := ℝ) n]
     have hm (b : I → Report S) : -(n : ℝ) * M ≤
         mean (selectorPolicy G K L M π h a) (fun t ↦
@@ -146,8 +146,8 @@ theorem truthful_selector_zero (π : (E).Profile) (n : ℕ) (h : G.History) :
     apply congrArg (mean _)
     funext b
     by_cases hb : ∀ j, b j = none
-    · simp only [roundContinuation, if_pos hb, ih, mean_const]
-    · simp only [roundContinuation, if_neg hb, receipt, mean_mul, mean_sum]
+    · simp only [roundContinuation, ite_eq_left hb, ih, mean_const]
+    · simp only [roundContinuation, ite_eq_right hb, receipt, mean_mul, mean_sum]
       have hs (j : I) :
           mean (truthfulLaw G (zAt G h a))
             (fun t ↦ reportScore (G.transition h.current a) t (b j)) = 0 := by
@@ -200,7 +200,7 @@ private theorem suppression_at_call (π : (E).Profile) (n : ℕ) (h : G.History)
     have hp (j : I) : 0 ≤ ind j := by
       unfold ind
       split <;> positivity
-    simpa only [ind, if_neg hi] using
+    simpa only [ind, ite_eq_right hi] using
       (Finset.single_le_sum (s := Finset.univ) (fun j _ ↦ hp j) (Finset.mem_univ i))
   have hg (i : I) :
       (n : ℝ) * ((L-M) * ind i - K * score i) ≤
@@ -215,21 +215,21 @@ private theorem suppression_at_call (π : (E).Profile) (n : ℕ) (h : G.History)
         · subst j
           simp [hi]
         · simp [hj]
-      rw [hself, if_neg hb, if_neg hb]
+      rw [hself, ite_eq_right hb, ite_eq_right hb]
       simp [ind, score, hi, reportScore]
-    · rw [if_neg hb]
-      simp only [ind, score, if_neg hi, receipt, mul_one]
+    · rw [ite_eq_right hb]
+      simp only [ind, score, ite_eq_right hi, receipt, mul_one]
       split
       · have hl := abstaining_lower G K L M π i hM (lower i) n
           (h.extend a t t.property)
         linarith only [hl]
-      · simp only [Function.update_self, if_true]
+      · simp only [Function.update_self, ite_true]
         nlinarith only [Nat.cast_nonneg (α := ℝ) n, hM]
   have hsum := Finset.sum_le_sum (s := Finset.univ) (fun i _ ↦ hg i)
   have hh := mul_le_mul_of_nonneg_left hcount
     (mul_nonneg (Nat.cast_nonneg (α := ℝ) n) (sub_nonneg.mpr hLM))
   rw [mul_one] at hh
-  rw [roundContinuation, if_neg hb, receipt]
+  rw [roundContinuation, ite_eq_right hb, receipt]
   change _ ≤ _ - (n : ℝ) * (-K * ∑ j, score j)
   simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.mul_sum] at hsum
   rw [Finset.sum_sub_distrib]
@@ -258,9 +258,9 @@ theorem testWeight_mul_le_surplus (π : (E).Profile) (n : ℕ) (h : G.History)
         · subst j
           simp [hb i]
         · simp [hj]
-      simpa only [if_pos hb, hpass, roundContinuation, suppressionSurplus] using
+      simpa only [ite_eq_left hb, hpass, roundContinuation, suppressionSurplus] using
         ih (h.extend a t t.property)
-    · rw [if_neg hb]
+    · rw [ite_eq_right hb]
       exact suppression_at_call G K L M π n h a b t hb hM hLM lower
 
 /-- A bound on the gain, in total round units, at this horizon and root. -/

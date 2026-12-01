@@ -91,7 +91,7 @@ theorem adaptiveTreeCost_nonneg (Q : RelativeRows G θ) (hθ : θ < 1) (σ : G.P
       induction j generalizing h with
       | zero => exact hle _
       | succ j ih =>
-        simp only [truncatedAccount, if_false]
+        simp only [truncatedAccount, ite_false]
         exact honestBellman_mono Q σ h ih
     exact hfold n _
 

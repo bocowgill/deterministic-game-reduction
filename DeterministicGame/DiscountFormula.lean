@@ -221,7 +221,7 @@ theorem discountCurve_graph_polynomial {A : Type} (i : I)
     · intro he
       rw [← he]
       exact (discountedBellman_eq G i _ h.1 h.2).symm
-  · rw [discountCurve, dif_neg h]
+  · rw [discountCurve, dite_eq_right h]
     simp only [h, false_and, not_false_eq_true, true_and, false_or]
     exact ⟨fun he ↦ by ext t; exact (he t).symm, fun he t ↦ (congrFun he t).symm⟩
 

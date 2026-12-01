@@ -10,7 +10,7 @@ public import SturmTarskiBackport.TauCeti.Algebra.Polynomial.Rolle
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Order.Interval.Set.Infinite
-public import Mathlib.Data.Sign.Defs
+public import Mathlib.Basic.Sign.Defs
 
 /-! # Thom sign conditions from polynomial Rolle
 

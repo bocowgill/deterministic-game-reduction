@@ -42,7 +42,7 @@ private theorem profile_weight (skip : ℕ) (h : G.History) (hs : h.current ∈ 
     (a : WeightIndex G h.current) :
     ((D.profile skip a.1 h) a.2).toReal =
       (D.mode ⟨h.current,hs⟩ (D.label skip h hs)).1.1 a := by
-  simp only [MenuSchedule.profile,dif_pos hs]
+  simp only [MenuSchedule.profile,dite_eq_left hs]
   exact congrFun (weightOfProduct_productOfWeight G _ _ _) a
 
 open scoped Classical in
@@ -166,7 +166,7 @@ theorem MenuSchedule.centered (skip : ℕ) (i : I) :
       exact weightedCorrection_step (D.p s) (u s) (uz s) _
     · intro t _ ht
       have ne : t.1 ≠ h.current := fun e ↦ ht (Subtype.ext e)
-      simp only [PublicOutcome.history,visits_extend h skip hh,if_neg ne,add_zero,sub_self]
+      simp only [PublicOutcome.history,visits_extend h skip hh,ite_eq_right ne,add_zero,sub_self]
     · simp
   have fstep (o : PublicOutcome G h) : F (o.history G) = φ o.2.1+(W h-u s k) := by
     change φ o.2.1 + W (o.history G) = _
@@ -177,9 +177,9 @@ theorem MenuSchedule.centered (skip : ℕ) (i : I) :
         (fun t _ ht ↦ by simp only [w.successor_zero t ht,zero_mul])).symm
       _ = ∑ t : C, successor G w.1 t.1*φ t.1 :=
         Finset.sum_subtype C (by simp) (fun t ↦ successor G w.1 t*φ t)
-      _ = _ := Finset.sum_congr rfl fun t _ ↦ by simp only [φ,dif_pos t.2]
+      _ = _ := Finset.sum_congr rfl fun t _ ↦ by simp only [φ,dite_eq_left t.2]
   have total := profile_adjusted_mean D skip h hs i φ
-  have φs : φ h.current = ψ s := by simp only [φ,dif_pos hs,s]
+  have φs : φ h.current = ψ s := by simp only [φ,dite_eq_left hs,s]
   let mass (o : PublicOutcome G h) := PublicTree.outcomeMass (fun j ↦ D.profile skip j h) o
   have mp : ∑ o, mass o = 1 := PublicTree.sum_outcomeMass _
   change (∑ o : PublicOutcome G h, mass o*(G.reward i h.current o.1+F (o.history G))) = b+F h

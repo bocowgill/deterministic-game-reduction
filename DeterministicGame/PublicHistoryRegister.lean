@@ -54,7 +54,7 @@ theorem publicRegister_initial {R : Type*} (start : S → R)
   have none : ¬Nonempty (PublicPredecessor (Game.History.initial (G := G) s)) := by
     rintro ⟨p⟩
     exact Nat.not_lt_zero _ (PublicPredecessor.shorten p)
-  rw [dif_neg none]
+  rw [dite_eq_right none]
   rfl
 
 theorem publicRegister_extend {R : Type*} (start : S → R)
@@ -65,7 +65,7 @@ theorem publicRegister_extend {R : Type*} (start : S → R)
   rw [publicRegister]
   let p : PublicPredecessor (o.history G) := ⟨⟨h,o⟩,rfl⟩
   let e : Nonempty (PublicPredecessor (o.history G)) := ⟨p⟩
-  rw [dif_pos e]
+  rw [dite_eq_left e]
   have eq := (PublicPredecessor.unique (o.history G)).allEq (Classical.choice e) p
   exact congrArg (fun q : PublicPredecessor (o.history G) ↦
     step q.1.1 q.1.2 (publicRegister start step q.1.1)) eq

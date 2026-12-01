@@ -26,7 +26,7 @@ theorem measurable_cylinder_eventually {X : ℕ → Type*}
   let incl (i : s) : Finset.Iic n :=
     ⟨i, Finset.mem_Iic.mpr ((Finset.le_sup (f := id) i.property).trans hn)⟩
   let project (z : ∀ j : Finset.Iic n, X j) (i : s) : X i := z (incl i)
-  have hp : Measurable project := measurable_pi_lambda _ fun i ↦ measurable_pi_apply (incl i)
+  have hp : Measurable project := Measurable.of_eval fun i ↦ measurable_pi_apply (incl i)
   exact ⟨project ⁻¹' B, hp hB, rfl⟩
 
 open scoped Classical in

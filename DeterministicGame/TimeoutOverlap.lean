@@ -67,13 +67,13 @@ theorem timeout_round_label {I : Type*} [Fintype I] [DecidableEq I]
   · have hle := Finset.single_le_sum (f := prob)
       (fun i _ ↦ hp i) (Finset.mem_univ actual)
     rw [mass] at hle
-    simp only [hne, ne_eq, not_true_eq_false, if_false]
+    simp only [hne, ne_eq, not_true_eq_false, ite_false]
     linarith only [hle]
   · have hle : prob choice + prob actual ≤ 1 := by
       rw [← mass, ← Finset.sum_pair hne]
       exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
         (fun i _ _ ↦ hp i)
-    rw [if_pos hne]
+    rw [ite_eq_left hne]
     linarith only [hle, hmax]
 
 #print axioms independent_double_override_mass

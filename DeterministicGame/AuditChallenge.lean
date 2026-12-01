@@ -105,7 +105,7 @@ theorem challengeRule_good (θ : ℝ≥0∞) (hθ : θ < 1) (m : ℝ) (hm : Mass
       R k.val (zAt G h a) k.property := by
   classical
   intro k
-  exact dif_pos good
+  exact dite_eq_left good
 
 theorem challengeRule_bad (θ : ℝ≥0∞) (hθ : θ < 1) (m : ℝ) (hm : MassFloor G m)
     (π : (E).Profile) (i : I) (R : AuditRule G K L M (some i))
@@ -116,7 +116,7 @@ theorem challengeRule_bad (θ : ℝ≥0∞) (hθ : θ < 1) (m : ℝ) (hm : MassF
       PMF.pure (signedChallenge G θ hθ m hm (zAt G h a) (selectorPolicy G K L M π h a) bad) := by
   classical
   intro k
-  exact dif_neg bad
+  exact dite_eq_right bad
 
 /-- A pure report enforces its own absorbing receipt independently of all
 simultaneous rival reports. -/
@@ -134,7 +134,7 @@ theorem auditPayoff_call (π : (E).Profile) (i : I) (τ : (E).Strategy (some i))
     i r hp (fun j hj ↦ reportPolicy_revise_other G K L M π i j τ h a hj)]
   have hb (b : I → Report S) : ¬ ∀ j, Function.update b i r j = none :=
     fun hh ↦ hr (by simpa only [Function.update_self] using hh i)
-  simp only [roundContinuation, if_neg (hb _), receipt, Function.update_self, if_neg hr,
+  simp only [roundContinuation, ite_eq_right (hb _), receipt, Function.update_self, ite_eq_right hr,
     mean_mul, mean_const]
 
 end

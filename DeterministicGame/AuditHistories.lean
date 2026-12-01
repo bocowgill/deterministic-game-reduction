@@ -42,13 +42,13 @@ theorem next_auditAction (z : G.Stage) (t : Successor G z) (b : I → Report S)
     (hb : ∀ i, b i = none) :
     next G (inspect G z) (auditAction G K L M z t b) = decide G t := by
   unfold next
-  exact if_pos hb
+  exact ite_eq_left hb
 
 theorem next_auditAction_called (z : G.Stage) (t : Successor G z) (b : I → Report S)
     (hb : ¬ ∀ i, b i = none) :
     next G (inspect G z) (auditAction G K L M z t b) = settle G (z, t, b) := by
   unfold next
-  exact if_neg hb
+  exact ite_eq_right hb
 
 /-- Only a decision date records a physical action. -/
 def decodeStage (x : (E).Stage) : Option G.Stage :=

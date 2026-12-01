@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 
@@ -121,10 +121,10 @@ theorem repaired_step {k r : ℕ} (p q : Law k) (other : Law r) (δ K L M : ℝ)
     obtain ⟨a, ha, hgain⟩ := Bet.challenge p q other s K L M δ hK hs hscale
     have hphys : p.mean physical ≤ M := (p.mean_mono hbound).trans_eq (p.const_mean M)
     refine ⟨a, ?_⟩
-    rw [if_pos ⟨s, hs⟩]
+    rw [ite_eq_left ⟨s, hs⟩]
     cases a <;> simp_all [Bet.indicator, returnAfterReport] <;> exact hphys.trans hgain
   · refine ⟨.pass, ?_⟩
-    rw [if_neg h, ← other.const_mean (q.mean physical)]
+    rw [ite_eq_right h, ← other.const_mean (q.mean physical)]
     apply other.mean_mono
     intro a
     apply q.mean_mono
@@ -161,12 +161,12 @@ theorem truthful_total (t : Tree n) :
   induction t with
   | finish => rfl
   | node p q y act w child ih =>
-    simp only [eval, if_true]
+    simp only [eval, ite_true]
     convert y.const_mean 0 using 2
     funext r
     by_cases h : ∀ i, act r i = .pass
     · simp [h, ih, Law.const_mean]
-    · simp only [h, if_false, Law.scale_mean, Law.sum_mean, Bet.truthful, Finset.sum_const_zero,
+    · simp only [h, ite_false, Law.scale_mean, Law.sum_mean, Bet.truthful, Finset.sum_const_zero,
         mul_zero]
 
 theorem eval_sub (t : Tree n) (truth : Bool) (f g : Receipt n) :
@@ -243,8 +243,8 @@ theorem incidence_le_caller_count (t : Tree n) (hweights : t.nonnegativeWeights)
     apply q.mean_mono
     intro j
     by_cases h : ∀ i, act r i = .pass
-    · simpa only [if_pos h] using ih r j (hchild r j)
-    · simp only [if_neg h]
+    · simpa only [ite_eq_left h] using ih r j (hchild r j)
+    · simp only [ite_eq_right h]
       apply mul_le_mul_of_nonneg_left _ hw
       obtain ⟨i, hi⟩ := Classical.not_forall.mp h
       have hn (k : Fin n) : 0 ≤ (act r k).indicator := by

@@ -38,7 +38,7 @@ theorem setIntegral_next_turn (h : G.History) (n : ℕ) (f : G.Turn → ℝ) (R 
     Kernel.map_frestrictLe_trajMeasure_compProd_eq_map_trajMeasure
       (X := fun _ : ℕ ↦ G.Turn) (κ := Q.turnKernel hθ σ)
       (μ₀ := (G.initialTurn h σ).toMeasure) (a := n)
-  have hν : IsProbabilityMeasure (μ.map π) := Measure.isProbabilityMeasure_map hπ.aemeasurable
+  have hν : IsProbabilityMeasure (μ.map π) := (Measure.isProbabilityMeasure_map_iff hπ.aemeasurable).2 inferInstance
   let g (z : (Finset.Iic n → G.Turn) × G.Turn) : ℝ := f z.2
   have hg : Measurable g := (measurable_of_countable f).comp measurable_snd
   have hgi : Integrable g (μ.map π ⊗ₘ κ) :=

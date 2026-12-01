@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.FieldSimp
 
@@ -27,11 +27,11 @@ theorem tree_weight_comparison {T A : Type*} (trees : Finset T)
   simp only [Finset.mul_sum]
   constructor <;> apply Finset.sum_le_sum
   · intro t ht
-    have h := Finset.prod_le_prod (s := edges t)
+    have h := Finset.prod_le_prod₀ (s := edges t)
       (fun a _ ↦ mul_nonneg hL (nonneg a)) (fun a _ ↦ lower a)
     simpa only [Finset.prod_mul_distrib, Finset.prod_const, hcard t ht] using h
   · intro t ht
-    have h := Finset.prod_le_prod (s := edges t) (fun a _ ↦ qnonneg a) (fun a _ ↦ upper a)
+    have h := Finset.prod_le_prod₀ (s := edges t) (fun a _ ↦ qnonneg a) (fun a _ ↦ upper a)
     simpa only [Finset.prod_mul_distrib, Finset.prod_const, hcard t ht] using h
 
 /-- Normalizing the tree weights doubles the relative comparison, once for

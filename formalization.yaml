@@ -1,0 +1,57 @@
+version: "v0.4"
+project:
+  name: "Reducing uniform Nash equilibrium payoff existence in finite stochastic games to games with deterministic transitions and one unit prize per stage"
+  description: >-
+    The universal existence of a uniform Nash equilibrium payoff in finite
+    stochastic games with public monitoring is equivalent to universal
+    existence with deterministic transitions. It remains equivalent when
+    every stage pays one unit to one player and zero to the others.
+    Any counterexample gives a deterministic counterexample with one
+    additional strategic player. The payoff vector is fixed across
+    tolerances, and at each tolerance the same profile and threshold
+    cover every initial state, later horizon, and unilateral behavioral
+    deviation. The general existence question remains open.
+  authors: ["Bo Cowgill"]
+  responsible_maintainers: ["Bo Cowgill"]
+classification:
+  arxiv: ["math.OC"]
+  msc2020: ["91A15"]
+sources:
+  - title: "Reducing uniform Nash equilibrium payoff existence in finite stochastic games to games with deterministic transitions and one unit prize per stage"
+    type: "original-proof"
+    relationship: "other"
+    note: "Working paper forthcoming."
+  - title: "Uniform equilibrium payoffs in finite multiplayer stochastic games"
+    id: "https://github.com/google-deepmind/formal-conjectures/issues/7957"
+    type: "web discussion"
+    relationship: "background"
+  - title: "Robust Optimization in Stochastic Games"
+    authors: ["Abraham Neyman"]
+    id: "https://arxiv.org/abs/2611.01151v1"
+    type: "paper"
+    relationship: "background"
+status:
+  scope: "Both declarations and their proof dependencies passed Lean 4.35.0."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "PalomarReduction.fullReduction"
+      file: "Solution.lean"
+    - declaration: "PalomarReduction.deterministicCounterexample"
+      file: "Solution.lean"
+automation:
+  methods:
+    - method: "agent"
+      framework: "OpenAI Codex"
+      tool_setup: "OpenAI Codex helped formalize the result in Lean."
+fidelity:
+  divergences: >-
+    Expected finite-horizon payoffs in the standalone statement use a
+    recursion on feasible public histories. The solution proves equality
+    with the trajectory-based expected average in the research development.
+    The two declarations concern the reduction and the counterexample
+    transfer. Universal equilibrium payoff existence remains open.
+review:
+  status: "unchecked"
+  notes: "Both submitted declarations and the full project were checked locally in Lean 4.35.0."

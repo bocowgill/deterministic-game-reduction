@@ -80,7 +80,7 @@ theorem selectedRow_apply (π : (E).Profile) (h : G.History) (a : G.JointAction 
   rw [selectedRow, PMF.map_apply, tsum_eq_single t]
   · simp
   · intro u hu
-    exact if_neg fun eq ↦ hu (Subtype.ext eq.symm)
+    exact ite_eq_right fun eq ↦ hu (Subtype.ext eq.symm)
 
 /-- Truthful selection is a policy on exactly the legal successor coordinates. -/
 def truthfulLaw (z : G.Stage) : PMF (Successor G z) :=
@@ -92,14 +92,14 @@ theorem truthfulLaw_apply (z : G.Stage) (t : Successor G z) :
     truthfulLaw G z t = G.transition z.1 z.2 t := by
   classical
   rw [truthfulLaw, PMF.bindOnSupport_apply, tsum_eq_single t.val]
-  · rw [dif_neg t.property]
+  · rw [dite_eq_right t.property]
     simp
   · intro u hu
     split
     · simp
     · rename_i hp
       have hn : (⟨u, hp⟩ : Successor G z) ≠ t := fun e ↦ hu (congrArg Subtype.val e)
-      rw [PMF.pure_apply, if_neg (Ne.symm hn), mul_zero]
+      rw [PMF.pure_apply, ite_eq_right (Ne.symm hn), mul_zero]
 
 omit [Fintype I] [Fintype S] in
 theorem truthfulLaw_map (z : G.Stage) :
@@ -112,12 +112,12 @@ theorem truthfulLaw_map (z : G.Stage) :
     apply ENNReal.tsum_eq_zero.2
     intro u
     have hne : t ≠ u.val := fun e ↦ u.property (by rw [← e, ht])
-    rw [if_neg hne]
+    rw [ite_eq_right hne]
   · rw [tsum_eq_single (⟨t, ht⟩ : Successor G z)]
-    · rw [if_pos (show t = (⟨t, ht⟩ : Successor G z).val from rfl)]
+    · rw [ite_eq_left (show t = (⟨t, ht⟩ : Successor G z).val from rfl)]
       exact truthfulLaw_apply G z ⟨t, ht⟩
     · intro u hu
-      exact if_neg fun e ↦ hu (Subtype.ext e.symm)
+      exact ite_eq_right fun e ↦ hu (Subtype.ext e.symm)
 
 /-- Correct all inadmissible rows, including rows off the honest path. -/
 def correctedRows (θ : ℝ≥0∞) (π : (E).Profile) : RelativeRows G θ where

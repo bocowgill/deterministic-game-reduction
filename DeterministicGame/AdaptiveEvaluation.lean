@@ -23,7 +23,7 @@ def marginal (h : G.History) (n : ℕ) : Measure G.Turn :=
 
 instance marginal_probability (h : G.History) (n : ℕ) :
     IsProbabilityMeasure (Q.marginal hθ σ h n) :=
-  Measure.isProbabilityMeasure_map (measurable_pi_apply n).aemeasurable
+  (Measure.isProbabilityMeasure_map_iff (measurable_pi_apply n).aemeasurable).2 inferInstance
 
 @[simp] theorem marginal_zero (h : G.History) :
     Q.marginal hθ σ h 0 = (G.initialTurn h σ).toMeasure := by
@@ -180,9 +180,9 @@ theorem integral_nextTurn (i : I) (n : ℕ) (x : G.Turn) :
       simp
     · have ht' := fun hn ↦ ht ((Q.row_eq_zero_iff hθ _ _ _).2 hn)
       change (p t).toReal * (∫ y, Q.turnTotal hθ σ i n y ∂κ t) = (p t).toReal * _
-      rw [feasibleContinuation, dif_pos ht']
+      rw [feasibleContinuation, dite_eq_left ht']
       change (p t).toReal * (∫ y, Q.turnTotal hθ σ i n y ∂(if hy : p t = 0 then 0 else f t hy)) = _
-      rw [dif_neg ht]
+      rw [dite_eq_right ht]
       rfl
   · rw [← Measure.comp_eq_comp_const_apply, ← hκ]
     exact Q.turnTotal_integrable hθ σ i n _

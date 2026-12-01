@@ -95,9 +95,9 @@ theorem exists_continuationLimits (H : ℕ → ℕ) :
     intro a
     apply abs_le.mp
     by_cases ha : a.2.2 = true
-    · simp only [x, ha, if_true]
+    · simp only [x, ha, ite_true]
       exact replyAccount_bound Q hθ σ _ _ _
-    · simp only [x, if_neg ha]
+    · simp only [x, ite_eq_right ha]
       exact honestAccount_bound Q hθ σ _ _ _
   obtain ⟨u, hu, φ, hm, hφ⟩ := hcompact.isSeqCompact hmem
   refine ⟨⟨fun h i ↦ u (h, i, false), fun h i ↦ u (h, i, true), φ, hm, ?_, ?_, ?_, ?_⟩⟩

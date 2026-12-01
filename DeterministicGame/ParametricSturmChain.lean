@@ -102,8 +102,8 @@ theorem chainSigns_eq_of_tests {A : Type} (B fuel : ℕ)
       simp only [Polynomial.coeff_map]
       exact agree _ (Finset.mem_union_left _ (Finset.mem_union_right _ (hQ i hi))))
     by_cases hz : Q.map (MvPolynomial.eval x) = 0
-    · simp only [chainSigns, if_pos hz, if_pos (hqt.1.1 hz), hpt.2.2]
-    · simp only [chainSigns, if_neg hz, if_neg (mt hqt.1.2 hz), hpt.2.2]
+    · simp only [chainSigns, ite_eq_left hz, ite_eq_left (hqt.1.1 hz), hpt.2.2]
+    · simp only [chainSigns, ite_eq_right hz, ite_eq_right (mt hqt.1.2 hz), hpt.2.2]
       congr 1
       let d := (Q.map (MvPolynomial.eval x)).natDegree
       let R := -scaledRemainder P Q d (B+1-d)
@@ -196,7 +196,7 @@ private theorem chainSigns_zero_right (B n : ℕ) (p : ℝ[X]) :
     chainSigns B n p 0 = [tailSigns p] := by
   cases n with
   | zero => rfl
-  | succ n => simp only [chainSigns, if_true]
+  | succ n => simp only [chainSigns, ite_true]
 
 /-- Any fuel above the second degree gives the complete chain sign sequence. -/
 theorem chainSigns_fuel_stable (B n m : ℕ) (p q : ℝ[X])
@@ -209,7 +209,7 @@ theorem chainSigns_fuel_stable (B n m : ℕ) (p q : ℝ[X])
     obtain ⟨m, rfl⟩ : ∃ m', m = m'+1 := ⟨m-1, by omega⟩
     by_cases h0 : q = 0
     · simp only [h0, chainSigns_zero_right]
-    simp only [chainSigns, if_neg h0]
+    simp only [chainSigns, ite_eq_right h0]
     congr 1
     let r := -scaledRemainder p q q.natDegree (B+1-q.natDegree)
     change chainSigns B n q r = chainSigns B m q r

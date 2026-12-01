@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Polynomial.Order
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 public import Mathlib.Data.Set.Finite.Lemmas
+public import Mathlib.Topology.Algebra.Polynomial
 
 /-! # Root and tail witnesses for a finite family of polynomial signs -/
 

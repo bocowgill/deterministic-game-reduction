@@ -70,19 +70,19 @@ theorem prepend_extend (h k : G.History) (a : G.JointAction k.current) (t : S)
   apply Subtype.ext
   by_cases hu : k.initialState = h.current
   · have huk : (k.extend a t ht).initialState = h.current := by simpa using hu
-    conv_lhs => rw [prepend, dif_pos huk]
+    conv_lhs => rw [prepend, dite_eq_left huk]
     change Game.RawHistory.mk (h.past ++ (k.past ++ [⟨k.current, a⟩])) t =
       Game.RawHistory.mk ((prepend h k).past ++
         [⟨(prepend h k).current, prependAction h k a⟩]) t
     rw [hstage]
-    have hpast : (prepend h k).past = h.past ++ k.past := by rw [prepend, dif_pos hu]; rfl
+    have hpast : (prepend h k).past = h.past ++ k.past := by rw [prepend, dite_eq_left hu]; rfl
     rw [hpast, List.append_assoc]
   · have huk : (k.extend a t ht).initialState ≠ h.current := by simpa using hu
-    conv_lhs => rw [prepend, dif_neg huk]
+    conv_lhs => rw [prepend, dite_eq_right huk]
     change Game.RawHistory.mk (k.past ++ [⟨k.current, a⟩]) t =
       Game.RawHistory.mk ((prepend h k).past ++
         [⟨(prepend h k).current, prependAction h k a⟩]) t
-    rw [hstage, prepend, dif_neg hu]
+    rw [hstage, prepend, dite_eq_right hu]
 
 /-- Re-root the adaptive row and strategies with a recorded feasible past. -/
 def shiftRows (Q : RelativeRows G θ) (h : G.History) : RelativeRows G θ where
@@ -155,10 +155,10 @@ theorem shift_historyTotal (Q : RelativeRows G θ) (hθ : θ < 1) (σ : G.Profil
     by_cases ht : G.transition k.current a t ≠ 0
     · have hu : G.transition (prepend h k).current (prependAction h k a) t ≠ 0 := by
         rwa [transition_prependAction]
-      rw [dif_pos ht, dif_pos hu, ih, prepend_extend]
+      rw [dite_eq_left ht, dite_eq_left hu, ih, prepend_extend]
     · have hu : ¬ G.transition (prepend h k).current (prependAction h k a) t ≠ 0 := by
         rwa [transition_prependAction]
-      rw [dif_neg ht, dif_neg hu]
+      rw [dite_eq_right ht, dite_eq_right hu]
 
 theorem shift_expectedAverage (Q : RelativeRows G θ) (hθ : θ < 1) (σ : G.Profile)
     (i : I) (h : G.History) (N : ℕ) :
@@ -176,7 +176,7 @@ theorem prepend_injective_at (h k l : G.History)
     simpa only [prepend_current] using congrArg Game.History.current he
   have hlist : h.past ++ k.past = h.past ++ l.past := by
     have hh := congrArg Game.History.past he
-    rw [prepend, dif_pos hk, prepend, dif_pos hl] at hh
+    rw [prepend, dite_eq_left hk, prepend, dite_eq_left hl] at hh
     exact hh
   have hp : k.past = l.past := List.append_cancel_left hlist
   apply Subtype.ext
@@ -202,7 +202,7 @@ private theorem unshiftStrategy_apply (σ : G.Profile) (i : I) (h k : G.History)
   classical
   have he : ∃ l : G.History, l.initialState = h.current ∧ prepend h l = prepend h k :=
     ⟨k, hk, rfl⟩
-  rw [unshiftStrategy, dif_pos he]
+  rw [unshiftStrategy, dite_eq_left he]
   let l := Classical.choose he
   have hl : l = k := prepend_injective_at h l k (Classical.choose_spec he).1 hk
     (Classical.choose_spec he).2

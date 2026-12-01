@@ -99,7 +99,7 @@ private theorem sum_sign_of_nonzero {p q : Polynomial R} {cs : List (Polynomial 
       · simpa [w, hr] using h.root_jump har hrb hr
           (hsimple r (haa.trans_lt har) (hrb.trans_le hbb) hr) hz
       · have hsame := h.signVariationsAt_nonroot har hrb (fun s hs => by cases hs; exact hr) hz
-        simp only [w, chain, if_neg hr, hsame.1.trans hsame.2, sub_self]) hab ha hb
+        simp only [w, chain, ite_eq_right hr, hsame.1.trans hsame.2, sub_self]) hab ha hb
   rw [hsum]
   let A := p.roots.toFinset.filter (fun r => a < r ∧ r < b)
   let B := (rootsFinset chain).filter (fun r => a < r ∧ r < b)

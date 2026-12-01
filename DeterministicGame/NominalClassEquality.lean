@@ -95,7 +95,7 @@ theorem rightNominalPrice_class_step_at (M : ℝ) (m : I → S → ℝ) (C : Fin
         apply Finset.sum_congr rfl
         intro t _
         by_cases ht : t ∈ C
-        · simp only [Z,if_pos (show q a ≠ 0 ∧ t ∈ C from ⟨ha,ht⟩)]
+        · simp only [Z,ite_eq_left (show q a ≠ 0 ∧ t ∈ C from ⟨ha,ht⟩)]
         · simp only [close a t ha ht,ENNReal.toReal_zero,zero_mul]
     have rowEq (a : G.JointAction s.1) (ha : q a ≠ 0) (i : I) :
         ∑ t, (G.transition s.1 a t).toReal * Z (a,t) i = w i := by
@@ -103,7 +103,7 @@ theorem rightNominalPrice_class_step_at (M : ℝ) (m : I → S → ℝ) (C : Fin
       apply Finset.sum_congr rfl
       intro t _
       by_cases ht : t ∈ C
-      · simp only [Z,if_pos (show q a ≠ 0 ∧ t ∈ C from ⟨ha,ht⟩)]
+      · simp only [Z,ite_eq_left (show q a ≠ 0 ∧ t ∈ C from ⟨ha,ht⟩)]
       · simp only [close a t ha ht,ENNReal.toReal_zero,zero_mul]
     have branchCap (i : I) :
         nominalTreeCeiling G s.1 σ (fun a ↦ Z a i) i ≤ w i := by
@@ -125,7 +125,7 @@ theorem rightNominalPrice_class_step_at (M : ℝ) (m : I → S → ℝ) (C : Fin
           intro a ha
           have same := (Finset.mem_filter.1 ha).2
           have zero : q a = 0 := by rw [splitQ,same,hb,zero_mul]
-          simp only [f,Z,zero,ne_self_iff_false,false_and,if_false]
+          simp only [f,Z,zero,ne_self_iff_false,false_and,ite_false]
         rw [eq]
         exact (le_ciSup (Set.finite_range _).bddAbove b :
           _ ≤ nominalTreeCeiling G s.1 σ (fun a ↦ m i a.2) i).trans (cap i)

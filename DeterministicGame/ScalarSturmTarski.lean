@@ -29,8 +29,8 @@ private theorem signs_chainPolynomials (B n : ℕ) (p q : ℝ[X]) :
   | zero => rfl
   | succ n ih =>
     by_cases hq : q = 0
-    · simp only [chainPolynomials, chainSigns, if_pos hq, List.map_cons, List.map_nil]
-    · simp only [chainPolynomials, chainSigns, if_neg hq, List.map_cons, ih, nextRemainder]
+    · simp only [chainPolynomials, chainSigns, ite_eq_left hq, List.map_cons, List.map_nil]
+    · simp only [chainPolynomials, chainSigns, ite_eq_right hq, List.map_cons, ih, nextRemainder]
 
 private theorem chain_has_head (B n : ℕ) (p q : ℝ[X]) :
     ∃ rest, chainPolynomials B n p q = p :: rest := by
@@ -40,7 +40,7 @@ private theorem chain_has_head (B n : ℕ) (p q : ℝ[X]) :
   | succ n =>
     by_cases hq : q = 0
     · exact ⟨[], by simp [chainPolynomials, hq]⟩
-    · exact ⟨chainPolynomials B n q (nextRemainder B p q), by rw [chainPolynomials, if_neg hq]⟩
+    · exact ⟨chainPolynomials B n q (nextRemainder B p q), by rw [chainPolynomials, ite_eq_right hq]⟩
 
 private theorem chain_has_seed (B n : ℕ) (p q : ℝ[X]) (hn : 0 < n) :
     ∃ rest, chainPolynomials B n p q = p :: rest ∧ rest.head?.getD 0 = q := by
@@ -51,7 +51,7 @@ private theorem chain_has_seed (B n : ℕ) (p q : ℝ[X]) (hn : 0 < n) :
     by_cases hq : q = 0
     · exact ⟨[], by simp [chainPolynomials, hq], hq.symm⟩
     · obtain ⟨tail, ht⟩ := chain_has_head B n q (nextRemainder B p q)
-      exact ⟨q :: tail, by simp only [chainPolynomials, if_neg hq, ht], rfl⟩
+      exact ⟨q :: tail, by simp only [chainPolynomials, ite_eq_right hq, ht], rfl⟩
 
 open TauCeti.Sturm in
 private theorem chain_isSigned (B n : ℕ) (p q : ℝ[X]) (hp : p ≠ 0)
@@ -62,8 +62,8 @@ private theorem chain_isSigned (B n : ℕ) (p q : ℝ[X]) (hp : p ≠ 0)
   | zero => omega
   | succ n ih =>
     by_cases hq : q = 0
-    · simpa only [chainPolynomials, if_pos hq] using IsSignedRemainderSeq.singleton hp
-    rw [chainPolynomials, if_neg hq]
+    · simpa only [chainPolynomials, ite_eq_left hq] using IsSignedRemainderSeq.singleton hp
+    rw [chainPolynomials, ite_eq_right hq]
     let r := nextRemainder B p q
     change IsSignedRemainderSeq (p :: chainPolynomials B n q r)
     have hd : r.degree < q.degree := (signed_step B p q hq hpb hqb).1

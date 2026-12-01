@@ -70,7 +70,7 @@ private theorem SignRelation.signVariations_eq {L M : List R} (h : SignRelation 
         List.signVariations_zero_cons]
       rw [← add_assoc, ih.1]
       congr 1
-      rw [← hsx, ← hsy, if_pos hopp]
+      rw [← hsx, ← hsy, ite_eq_left hopp]
       exact sign_changes_of_opposite _ _ _ hopp (fun h => hX (sign_eq_zero_iff.mp h))
     · rw [firstSign_cons_of_ne_zero (X :: y :: l) hx,
         firstSign_cons_of_ne_zero (0 :: y' :: m) hx', hsx]

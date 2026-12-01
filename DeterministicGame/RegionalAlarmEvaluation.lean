@@ -109,7 +109,7 @@ theorem mark_step (h : G.History) (o : PublicOutcome G h) (live : R.active h) :
   have e := alarmRecord_step R.C R.prescription R.potential R.offset R.slope h o
   change R.memory (o.history G) = alarmAdvance R.prescription R.potential R.offset R.slope h o (R.memory h) at e
   rw [e]
-  simp only [alarmAdvance,show (R.memory h).mark = none from live,Option.isSome_none,Bool.false_eq_true,if_false]
+  simp only [alarmAdvance,show (R.memory h).mark = none from live,Option.isSome_none,Bool.false_eq_true,ite_false]
   rfl
 
 theorem active_step (h : G.History) (o : PublicOutcome G h) (live : R.active h) :
@@ -118,7 +118,7 @@ theorem active_step (h : G.History) (o : PublicOutcome G h) (live : R.active h) 
   have e := alarmRecord_step R.C R.prescription R.potential R.offset R.slope h o
   change R.memory (o.history G) = alarmAdvance R.prescription R.potential R.offset R.slope h o (R.memory h) at e
   simp only [elapsed,rawScore,increment,e,alarmAdvance,show (R.memory h).mark = none from live,
-    Option.isSome_none,Bool.false_eq_true,if_false,Nat.cast_succ]
+    Option.isSome_none,Bool.false_eq_true,ite_false,Nat.cast_succ]
   exact ⟨trivial,fun _ ↦ trivial⟩
 
 theorem mark_here (h : G.History) (o : PublicOutcome G h) (live : R.active h)

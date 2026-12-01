@@ -27,7 +27,7 @@ variable (G : Game I S) (next : G.Stage → S) (d : ℕ)
 
 instance marginalProbability (h : G.History) (σ : G.Profile) (k : ℕ) :
     IsProbabilityMeasure (marginal G h σ k) :=
-  Measure.isProbabilityMeasure_map (measurable_pi_apply k).aemeasurable
+  (Measure.isProbabilityMeasure_map_iff (measurable_pi_apply k).aemeasurable).2 inferInstance
 
 open scoped Classical in
 /-- Expected reward in the prize game agrees exactly with the source entitlement

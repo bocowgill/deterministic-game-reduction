@@ -1,7 +1,7 @@
 module
 
 public import DeterministicGame.PolynomialRootWitness
-public import Mathlib.Data.Sign.Basic
+public import Mathlib.Basic.Sign.Basic
 public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 
 /-! # Recovering root sign counts from Tarski queries -/

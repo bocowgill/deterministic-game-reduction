@@ -162,7 +162,7 @@ theorem represented_menu_schedule (M : ℝ) (C : Finset S) (m : I → S → ℝ)
     | .inr c => bridge c
   let select (x : C) (l : J ⊕ Cut) : ClosedNominalMode G C m d x.1 :=
     if eq : idx l = x then eq ▸ modes l else Classical.choice (default x)
-  have own (l : J ⊕ Cut) : select (idx l) l = modes l := by simp only [select,dif_pos rfl]
+  have own (l : J ⊕ Cut) : select (idx l) l = modes l := by simp only [select,dite_eq_left rfl]
   let k (x : C) (l : J ⊕ Cut) (t : C) := successor G (select x l).1 t.1
   let r (x : C) (l : J ⊕ Cut) (i : I) := reward G (select x l).1 i
   let v (x : C) (l : J ⊕ Cut) : ℝ := match l with
@@ -178,7 +178,7 @@ theorem represented_menu_schedule (M : ℝ) (C : Finset S) (m : I → S → ℝ)
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro j _
-    simp only [ite_mul,zero_mul,Finset.sum_ite_eq,Finset.mem_univ,if_true]
+    simp only [ite_mul,zero_mul,Finset.sum_ite_eq,Finset.mem_univ,ite_true]
   have vm : ∑ x, ∑ l, v x l = 1 := by
     simpa only [mul_one] using (initial (fun _ _ ↦ 1)).trans (by simpa only [mul_one] using pm)
   have vFlow (t : C) : (∑ x, ∑ l, v x l*k x l t) = ∑ l, v t l := by
@@ -200,7 +200,7 @@ theorem represented_menu_schedule (M : ℝ) (C : Finset S) (m : I → S → ℝ)
     · have e : s j = t.1 := congrArg Subtype.val h
       simp [h,e]
     · have e : s j ≠ t.1 := fun e ↦ h (Subtype.ext e)
-      simp only [if_neg h,if_neg e,mul_zero]
+      simp only [ite_eq_right h,ite_eq_right e,mul_zero]
   have graph : FiniteMarkov.CrossesCuts (fun x t ↦ ∑ l, k x l t) := by
     intro A ha hA
     let cut : Cut := ⟨A,ha,hA⟩

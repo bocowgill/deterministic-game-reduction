@@ -54,7 +54,7 @@ theorem outcomeMean_eq_honestBellman (h : G.History) (σ : G.Profile) (f : G.His
   have subeq (t : {t // G.transition h.current a t ≠ 0}) :
       (G.transition h.current a t.1).toReal * f (PublicOutcome.history G (h := h) ⟨a, t⟩) =
         w t.1 := by
-    simp only [w, feasibleContinuation, dif_pos t.2, PublicOutcome.history]
+    simp only [w, feasibleContinuation, dite_eq_left t.2, PublicOutcome.history]
   simp only [subeq]
   rw [← Finset.sum_subtype (Finset.univ.filter (fun t ↦ G.transition h.current a t ≠ 0))
     (by simp : ∀ t, t ∈ Finset.univ.filter (fun t ↦ G.transition h.current a t ≠ 0) ↔

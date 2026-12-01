@@ -70,9 +70,9 @@ theorem elapsed_drift (ρ : G.Profile) (h : G.History) :
   have mass : ∑ o, p o = 1 := PublicTree.sum_outcomeMass _
   change (∑ o, p o * R.headTime h o) = (∑ o, p o * R.elapsed (o.history G))-R.elapsed h
   by_cases live : R.active h
-  · simp only [headTime,if_pos live,(fun o ↦ (R.active_step h o live).1),mul_one,
+  · simp only [headTime,ite_eq_left live,(fun o ↦ (R.active_step h o live).1),mul_one,
       ← Finset.sum_mul,mass,one_mul,add_sub_cancel_left]
-  · simp only [headTime,if_neg live,elapsed,fun o ↦ R.freeze h o live,mul_zero,
+  · simp only [headTime,ite_eq_right live,elapsed,fun o ↦ R.freeze h o live,mul_zero,
       ← Finset.sum_mul,mass,one_mul,Finset.sum_const_zero,sub_self]
 
 private theorem active_adjustment (closed : R.ClosedPrescription) (b : I → ℝ)
@@ -125,7 +125,7 @@ theorem head_drift (closed : R.ClosedPrescription) (b : I → ℝ)
       simp only [F,(R.active_step h o live).2 i,(R.frozenPot_step h o live i).2]
     have same : F h = R.rawScore i h-R.potential i h := by
       simp only [F,frozenPot,show (R.memory h).mark = none from live]
-    simp only [headReward,headTime,if_pos live,mul_one,mass,step,same,mul_add,mul_sub,
+    simp only [headReward,headTime,ite_eq_left live,mul_one,mass,step,same,mul_add,mul_sub,
       Finset.sum_add_distrib,Finset.sum_sub_distrib,← Finset.sum_mul,one_mul] at *
     linarith only [drift]
   · have equal (o : PublicOutcome G h) : F (o.history G) = F h := by
@@ -135,7 +135,7 @@ theorem head_drift (closed : R.ClosedPrescription) (b : I → ℝ)
       | some q =>
         rcases q with ⟨j,k⟩
         simp only [F,rawScore,frozenPot,e,eq]
-    simp only [headReward,headTime,if_neg live,mul_zero,Finset.sum_const_zero,
+    simp only [headReward,headTime,ite_eq_right live,mul_zero,Finset.sum_const_zero,
       zero_add,equal,← Finset.sum_mul,mass,one_mul,sub_self]
 
 open scoped Classical in
@@ -171,7 +171,7 @@ theorem tailCap_drift (closed : R.ClosedPrescription) (m : I → S → ℝ) (d :
       R.tailCap m d M i (o.history G) ≤ f o.1 o.2.1 := by
     by_cases hit : R.prescription i h (o.1 i) = 0
     · obtain ⟨j,hj,_⟩ := R.unsupported_label h o live ⟨i,hit⟩
-      simp only [tailCap,hj,f,hit,if_true]
+      simp only [tailCap,hj,f,hit,ite_true]
       exact le_rfl
     · have supp (j : I) : R.prescription j h (o.1 j) ≠ 0 := by
         by_cases e : j = i
@@ -185,11 +185,11 @@ theorem tailCap_drift (closed : R.ClosedPrescription) (m : I → S → ℝ) (d :
         exact (outcomeMass_ne_zero R.prescription h o).2 supp (closed h inside o outside)
       have hf := floor i o.2.1 stays
       unfold tailCap
-      simp only [f,if_neg hit]
+      simp only [f,ite_eq_right hit]
       split
       · exact le_rfl
       · rename_i j k eq
-        rw [if_pos (R.mark_here h o live j k eq)]
+        rw [ite_eq_left (R.mark_here h o live j k eq)]
         exact hf
   have comp : terminalMean ρ (R.tailCap m d M i) 1 h ≤ ∑ o : PublicOutcome G h, p o*f o.1 o.2.1 := by
     change (∑ o, p o * R.tailCap m d M i (o.history G)) ≤ _
@@ -216,12 +216,12 @@ theorem tailCap_drift (closed : R.ClosedPrescription) (m : I → S → ℝ) (d :
       intro b hb
       have e := (Finset.mem_filter.1 hb).2
       by_cases ha : R.prescription i h a = 0
-      · simp only [f,g,e,ha,if_true]
-      · simp only [f,g,e,if_neg ha,← Finset.sum_mul,pmf_real_mass,one_mul]
+      · simp only [f,g,e,ha,ite_true]
+      · simp only [f,g,e,ite_eq_right ha,← Finset.sum_mul,pmf_real_mass,one_mul]
     rw [eq]
     by_cases ha : R.prescription i h a = 0
-    · simpa only [g,ha,if_true] using caps i h inside a
-    · simp only [g,if_neg ha]
+    · simpa only [g,ha,ite_true] using caps i h inside a
+    · simp only [g,ite_eq_right ha]
       exact (statePure_const G i h.current (fun j ↦ R.prescription j h) (d i) a).le
   calc
     _ ≤ ∑ a, (τ h a).toReal*d i := Finset.sum_le_sum fun a _ ↦

@@ -28,7 +28,7 @@ theorem recordLeakage_eq_hazard (C : Finset S) (ω : ℕ → G.Turn) (n : ℕ)
     leakage G (recordMode Q σ (ω n).1) C =
       Q.stateCutHazard σ ω C (Finset.univ \ C) n := by
   classical
-  rw [RelativeRows.stateCutHazard, if_pos hin]
+  rw [RelativeRows.stateCutHazard, ite_eq_left hin]
   simp only [leakage, successor, recordMode_tupleWeight]
   rfl
 
@@ -72,7 +72,7 @@ theorem ae_record_excess_tendsto_zero {H : ℕ → ℕ}
       (admissible_tolerance_le_one hθ) (recordMode_admissible Q hθ σ _) C m d))
     ?_
   filter_upwards [hinside] with n hn
-  simp only [excess, if_pos hn, zero_add]
+  simp only [excess, ite_eq_left hn, zero_add]
   apply add_le_add_right
   apply Finset.sum_le_sum
   intro i _

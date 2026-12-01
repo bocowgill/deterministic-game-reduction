@@ -7,7 +7,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.Algebra.Polynomial.Eval.Defs
-public import Mathlib.Data.Sign.Defs
+public import Mathlib.Basic.Sign.Defs
 
 /-! # Polynomial evaluation signs under ordered embeddings
 

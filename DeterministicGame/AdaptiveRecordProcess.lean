@@ -67,7 +67,7 @@ private theorem nextHistory_eq_map (x : G.Turn) :
   by_cases hz : Q.row x.1 x.2 t = 0
   · simp [hz]
   · have ht := fun hnom ↦ hz ((Q.row_eq_zero_iff hθ _ _ _).2 hnom)
-    rw [dif_neg hz, extendOrKeep, dif_pos ht, PMF.pure_apply, mul_ite, mul_one, mul_zero]
+    rw [dite_eq_right hz, extendOrKeep, dite_eq_left ht, PMF.pure_apply, mul_ite, mul_one, mul_zero]
 
 open scoped Classical in
 /-- The mean of any bounded account at the next record uses the prescribed
@@ -244,11 +244,14 @@ theorem honest_reply_accounts_converge {H : ℕ → ℕ}
   let D (ω : ℕ → G.Turn) (i : I) := -ℱ.limitProcess (d i) μ ω
   refine ⟨U, D, ?_, ae_all_iff.2 fun i ↦ ?_⟩
   · intro i
-    exact ⟨(Filtration.stronglyMeasurable_limit_process' (ℱ := ℱ) (f := u i) (μ := μ)).measurable,
-      (Filtration.stronglyMeasurable_limit_process' (ℱ := ℱ) (f := d i) (μ := μ)).measurable.neg⟩
+    exact ⟨(Filtration.stronglyMeasurable_limit_process' (𝓕 := ℱ) (X := u i) (P := μ)).measurable,
+      (Filtration.stronglyMeasurable_limit_process' (𝓕 := ℱ) (X := d i) (P := μ)).measurable.neg⟩
+  have huM := (Q.honest_account_martingale hθ σ A time h i).submartingale
+  have hdM := (Q.reply_account_supermartingale hθ σ A time h i).neg
   have hU (n : ℕ) : eLpNorm (u i n) 1 μ ≤ ENNReal.ofReal G.rewardBound := by
     simpa only [measure_univ, ENNReal.one_rpow, one_mul] using
       (eLpNorm_le_of_ae_bound (p := (1 : ℝ≥0∞)) (μ := μ)
+        (huM.integrable n).aestronglyMeasurable
         (ae_of_all μ (fun ω ↦ A.honest_bound (ω n).1 i : ∀ ω, ‖u i n ω‖ ≤ G.rewardBound)))
   have hD (n : ℕ) : eLpNorm (d i n) 1 μ ≤ ENNReal.ofReal G.rewardBound := by
     have hn : ∀ ω : ℕ → G.Turn, ‖d i n ω‖ ≤ G.rewardBound := by
@@ -256,9 +259,10 @@ theorem honest_reply_accounts_converge {H : ℕ → ℕ}
       rw [show d i n ω = -A.reply (ω n).1 i from rfl, norm_neg, Real.norm_eq_abs]
       exact A.reply_bound (ω n).1 i
     simpa only [measure_univ, ENNReal.one_rpow, one_mul] using
-      (eLpNorm_le_of_ae_bound (p := (1 : ℝ≥0∞)) (μ := μ) (ae_of_all μ hn))
-  have hu := (Q.honest_account_martingale hθ σ A time h i).submartingale.ae_tendsto_limitProcess hU
-  have hd := (Q.reply_account_supermartingale hθ σ A time h i).neg.ae_tendsto_limitProcess hD
+      (eLpNorm_le_of_ae_bound (p := (1 : ℝ≥0∞)) (μ := μ)
+        (hdM.integrable n).aestronglyMeasurable (ae_of_all μ hn))
+  have hu := huM.ae_tendsto_limitProcess hU
+  have hd := hdM.ae_tendsto_limitProcess hD
   filter_upwards [hu, hd] with ω huω hdω
   have hd' : Tendsto (fun n ↦ A.reply (ω n).1 i) atTop (𝓝 (D ω i)) := by
     simpa only [Pi.neg_apply, neg_neg] using hdω.neg

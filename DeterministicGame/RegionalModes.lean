@@ -174,7 +174,7 @@ theorem recordMode_cap_le_reply (Q : RelativeRows G θ) (hθ : θ < 1) (σ : G.P
     apply Finset.sum_le_sum
     intro t _
     by_cases hp : G.transition h.current a t ≠ 0
-    · rw [feasibleContinuation, dif_pos hp]
+    · rw [feasibleContinuation, dite_eq_left hp]
       exact mul_le_mul_of_nonneg_left (hm (h.extend a t hp) i) ENNReal.toReal_nonneg
     · have hzero := (Q.row_eq_zero_iff hθ h a t).2 (not_ne_iff.mp hp)
       simp [hzero]
@@ -225,9 +225,9 @@ theorem mode_closure_caps_of_zero (s : S) (w : LocalMode G s) {r : ℝ} (hr : r 
   change (if s ∈ C then 0 else 1) + leakage G w C + ∑ i, D i = 0 at hz
   have hs : s ∈ C := by
     by_contra hs
-    rw [if_neg hs] at hz
+    rw [ite_eq_right hs] at hz
     linarith only [hz, hl, hsum]
-  rw [if_pos hs, zero_add] at hz
+  rw [ite_eq_left hs, zero_add] at hz
   refine ⟨hs, by linarith only [hl, hsum, hz], fun i b ↦ ?_⟩
   have hcap : max 0 (cap G w m i b - d i) ≤ D i :=
     Finset.single_le_sum (f := fun a ↦ max 0 (cap G w m i a - d i))

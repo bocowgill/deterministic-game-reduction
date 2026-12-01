@@ -60,7 +60,7 @@ theorem rowRatio_close (hθ : θ < 1) (e : TreeOutcome G h.current) :
   classical
   by_cases he : G.transition h.current e.1 e.2 = 0
   · simp [rowRatio, he]
-  · simpa only [rowRatio, if_neg he] using relativeRow_ratio_bound Q hθ h e.1 e.2 he
+  · simpa only [rowRatio, ite_eq_right he] using relativeRow_ratio_bound Q hθ h e.1 e.2 he
 
 omit [Fintype I] [Fintype S] in
 theorem transition_mul_rowRatio (hθ : θ < 1) (e : TreeOutcome G h.current) :
@@ -68,7 +68,7 @@ theorem transition_mul_rowRatio (hθ : θ < 1) (e : TreeOutcome G h.current) :
   classical
   by_cases he : G.transition h.current e.1 e.2 = 0
   · simp [he, (Q.row_eq_zero_iff hθ h e.1 e.2).2 he]
-  · rw [rowRatio, if_neg he, mul_comm, div_mul_cancel₀]
+  · rw [rowRatio, ite_eq_right he, mul_comm, div_mul_cancel₀]
     exact (ENNReal.toReal_pos he ((G.transition h.current e.1).apply_ne_top e.2)).ne'
 
 theorem outcomeNominalMass_sum : ∑ e : TreeOutcome G h.current, outcomeNominalMass σ h e = 1 := by
@@ -98,7 +98,7 @@ theorem transportedMean_eq (hθ : θ < 1)
   rw [← mul_assoc, show (G.transition h.current a t).toReal * rowRatio Q h (a,t) =
     (Q.row h a t).toReal from transition_mul_rowRatio Q h hθ (a,t)]
   by_cases ht : G.transition h.current a t ≠ 0
-  · simp only [feasibleContinuation, dif_pos ht, hv a t ht]
+  · simp only [feasibleContinuation, dite_eq_left ht, hv a t ht]
   · simp [(Q.row_eq_zero_iff hθ h a t).2 (not_ne_iff.mp ht)]
 
 theorem outcomeNominalMass_mean (f : TreeOutcome G h.current → ℝ) :
@@ -133,7 +133,7 @@ theorem transportedRow_comparison (hθ : θ < 1)
         apply Finset.sum_congr rfl
         intro t _
         by_cases ht : G.transition h.current a t ≠ 0
-        · rw [he a t ht, rowRatio, if_neg ht]
+        · rw [he a t ht, rowRatio, ite_eq_right ht]
           rfl
         · simp [P, not_ne_iff.mp ht]
       _ = (∑ t, R a t * adaptiveChild h Z w (a,t) i) + δ :=

@@ -126,7 +126,7 @@ theorem label_probability (ρ : G.Profile) (i : I)
   · intro h
     exact hb.trans_le (le_add_of_nonneg_right (Nat.cast_nonneg _))
   · have no : ¬ R.labeled i root := fun yes ↦ R.labeled_not_active i root yes liveRoot
-    simp only [testScore,if_neg no,root,R.rawScore_start]
+    simp only [testScore,ite_eq_right no,root,R.rawScore_start]
   · intro h live
     let p (o : PublicOutcome G h) := PublicTree.outcomeMass (fun j ↦ ρ j h) o
     have elapsed (o : PublicOutcome G h) := (R.active_step h o live).1
@@ -142,7 +142,7 @@ theorem label_probability (ρ : G.Profile) (i : I)
             exact (ok flag).elim
           · exact max_eq_left cross.le
         · rfl
-      rw [eq,testScore,if_neg no,(R.active_step h o live).2 i]
+      rw [eq,testScore,ite_eq_right no,(R.active_step h o live).2 i]
       ring
     have eq (power : ℕ) : (∑ o, p o*(R.testScore i (o.history G)-R.testScore i h)^power) =
         ∑ o, p o*(R.increment i h (o.1 i))^power := by
@@ -176,7 +176,7 @@ theorem label_probability (ρ : G.Profile) (i : I)
     have eq := R.freeze h o dead
     exact ⟨by simp only [scale,elapsed,eq],by simp [testScore,labeled,rawScore,scale,elapsed,eq]⟩
   · intro h yes
-    simp only [testScore,if_pos yes,le_max_right]
+    simp only [testScore,ite_eq_left yes,le_max_right]
 
 #print axioms RegionalMonitor.increment_bound
 #print axioms RegionalMonitor.label_probability

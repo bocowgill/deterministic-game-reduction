@@ -41,7 +41,7 @@ private theorem honest_drift (closed : R.ClosedPrescription) (b : I → ℝ)
     change (∑ o, p o*(G.reward i h.current o.1+R.potential i (o.history G))) = _ at cd
     have now : R.frozenPot i h = R.potential i h := by
       simp only [frozenPot,show (R.memory h).mark = none from live]
-    simp only [headReward,headTime,if_pos live,now,(fun o ↦ (R.frozenPot_step h o live i).2),mul_neg,
+    simp only [headReward,headTime,ite_eq_left live,now,(fun o ↦ (R.frozenPot_step h o live i).2),mul_neg,
       Finset.sum_neg_distrib,mul_one,mass]
     simp only [mul_add,Finset.sum_add_distrib] at cd
     linarith only [cd]
@@ -52,7 +52,7 @@ private theorem honest_drift (closed : R.ClosedPrescription) (b : I → ℝ)
       cases mk : (R.memory h).mark with
       | none => exact (live mk).elim
       | some q => rcases q with ⟨j,k⟩; rfl
-    simp only [headReward,headTime,if_neg live,mul_zero,Finset.sum_const_zero,zero_add,same,
+    simp only [headReward,headTime,ite_eq_right live,mul_zero,Finset.sum_const_zero,zero_add,same,
       ← Finset.sum_mul,mass,one_mul,sub_self]
 
 open scoped Classical in

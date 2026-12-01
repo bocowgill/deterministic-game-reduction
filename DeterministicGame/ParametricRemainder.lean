@@ -46,7 +46,7 @@ theorem coeff_step_eq_zero (p q : R[X]) (d n k : ℕ) (hk : d+n ≤ k)
     ring
   · have hn : n ≤ k := by omega
     have hd : d < k-n := by omega
-    simp only [step, coeff_sub, coeff_C_mul, coeff_mul_X_pow', if_pos hn, hp _ hlt,
+    simp only [step, coeff_sub, coeff_C_mul, coeff_mul_X_pow', ite_eq_left hn, hp _ hlt,
       hq _ hd, mul_zero, sub_self]
 
 /-- The number of iterations follows a uniform input degree bound. -/

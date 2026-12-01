@@ -35,7 +35,7 @@ theorem auditOverride_nonAudit (π : (E).Profile) (i : Option I)
     (hk : ¬ ∃ z : G.Stage, k.current = inspect G z) :
     auditOverride G K L M π i R k = π i k := by
   classical
-  rw [auditOverride, dif_neg hk]
+  rw [auditOverride, dite_eq_right hk]
 
 theorem policyAt_auditOverride (π : (E).Profile) (i : Option I)
     (R : AuditRule G K L M i) (k : (E).History) (z : G.Stage) (hk : k.current = inspect G z) :
@@ -52,7 +52,7 @@ theorem policyAt_auditOverride (π : (E).Profile) (i : Option I)
     rw [hproof]
     exact cast_cast _ _ _
   unfold policyAt
-  rw [Game.revise_same, auditOverride, dif_pos he]
+  rw [Game.revise_same, auditOverride, dite_eq_left he]
   exact roundtrip (Classical.choose he) hz (Classical.choose_spec he)
 
 theorem physicalProfile_auditOverride (π : (E).Profile) (i : Option I)
@@ -95,7 +95,7 @@ theorem decisionOverride_audit (i : I) (τ : G.Strategy i) (fallback : (E).Strat
     have hcur := congrArg Game.History.current hh
     have hab := (encodeHistory G K L M h).property.1.symm.trans (hcur.trans hk)
     simp at hab
-  rw [decisionOverride, dif_neg he]
+  rw [decisionOverride, dite_eq_right he]
 
 theorem physicalProfile_decisionOverride (π : (E).Profile) (i : I) (τ : G.Strategy i)
     (fallback : (E).Strategy (some i)) :
@@ -117,7 +117,7 @@ theorem physicalProfile_decisionOverride (π : (E).Profile) (i : I) (τ : G.Stra
       exact cast_cast _ _ _
     change Eq.mp (congrArg F k.property.1) ((E).revise π (some i)
       (decisionOverride G K L M i τ fallback) (some i) k.val) = τ h
-    rw [Game.revise_same, decisionOverride, dif_pos hex]
+    rw [Game.revise_same, decisionOverride, dite_eq_left hex]
     exact roundtrip (Classical.choose hex) hc
       ((congrArg Game.History.current (Classical.choose_spec hex)).symm.trans
         (encodeHistory G K L M (Classical.choose hex)).property.1)

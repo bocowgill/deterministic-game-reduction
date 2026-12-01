@@ -228,7 +228,7 @@ theorem IsSignedRemainderSeq.sturmSeq (p q : R[X]) : IsSignedRemainderSeq (sturm
   next p q hp ih =>
     by_cases hq : q = 0
     · subst q
-      rw [sturmSeq_zero_right, if_neg hp]
+      rw [sturmSeq_zero_right, ite_eq_right hp]
       exact IsSignedRemainderSeq.singleton hp
     rw [sturmSeq_cons hp, sturmSeq_cons hq]
     by_cases hr : -p % q = 0

@@ -10,7 +10,8 @@ and the Apache-2.0 license accompany the source.
 [Mathlib source commit](https://github.com/leanprover-community/mathlib4/tree/6b7abb3c7686292736be2955bd3eb9ebf63b456a)
 
 The backport changes local import paths and adapts several lemmas to the
-project's Lean 4.33.1 and Mathlib API. In the scalar proof, the
+project's Lean 4.35.0 and Mathlib API. The release uses Mathlib's
+`Polynomial.neg_mod` directly. In the scalar proof, the
 real-closed-field dependency is replaced by the particular intermediate
 value property needed for constant sign on root-free intervals. The
 real instance of that property is proved from polynomial continuity.

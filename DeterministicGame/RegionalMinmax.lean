@@ -50,8 +50,8 @@ private theorem recordMode_realizes {s : S} (hθ : θ < 1) (w : LocalMode G s)
   have hv (t : S) : v t ∈ admissibleModes G t θ.toReal := by
     by_cases he : s = t
     · subst t
-      simpa only [v, dif_pos rfl] using hw
-    · simp only [v, dif_neg he]
+      simpa only [v, dite_eq_left rfl] using hw
+    · simp only [v, dite_eq_right he]
       refine ⟨?_, fun a _ ↦ ⟨fun u ↦ ?_, ?_⟩⟩
       · exact weightOfProduct_legal G t
           (fun i ↦ PMF.pure (Classical.choice (G.actionNonempty i t)))

@@ -39,7 +39,7 @@ private theorem visitMode_deficit (p : J → ℝ) (mass : ∑ j, p j = 1) (n : �
     have h := Finset.sum_le_sum (s := Finset.univ) (fun j _ ↦ contrary j)
     simp only [← Finset.mul_sum,mass,mul_one,← Nat.cast_sum,sum_visitCounts] at h
     linarith only [h]
-  simpa only [visitMode,nextVisit,dif_pos ex] using Classical.choose_spec ex
+  simpa only [visitMode,nextVisit,dite_eq_left ex] using Classical.choose_spec ex
 
 /-- The discrepancy for every label is bounded for all visit counts.
 The bound is independent of the arithmetic of the desired weights. -/
@@ -55,9 +55,9 @@ theorem visitCounts_discrepancy (p : J → ℝ) (mass : ∑ j, p j = 1)
       dsimp only [D]
       rw [Nat.cast_succ,visitCounts_succ,Nat.cast_add]
       by_cases e : j = visitMode p n
-      · rw [if_pos e,Nat.cast_one,e]
+      · rw [ite_eq_left e,Nat.cast_one,e]
         linarith only [visitMode_deficit p mass n]
-      · rw [if_neg e,Nat.cast_zero,add_zero]
+      · rw [ite_eq_right e,Nat.cast_zero,add_zero]
         have h := ih j
         dsimp only [D] at h
         linarith only [h,nonneg j]
@@ -89,7 +89,7 @@ theorem weightedCorrection_step (p u : J → ℝ) (zero : ∑ j, p j*u j = 0) (n
         p j*u j - (if j = visitMode p n then u j else 0) := by
     rw [Nat.cast_succ,visitCounts_succ,Nat.cast_add]
     split_ifs <;> push_cast <;> ring
-  simp only [term,Finset.sum_sub_distrib,zero,Finset.sum_ite_eq',Finset.mem_univ,if_true,zero_sub]
+  simp only [term,Finset.sum_sub_distrib,zero,Finset.sum_ite_eq',Finset.mem_univ,ite_true,zero_sub]
 
 theorem weightedCorrection_bound (p u : J → ℝ) (mass : ∑ j, p j = 1)
     (nonneg : ∀ j, 0 ≤ p j) (n : ℕ) :

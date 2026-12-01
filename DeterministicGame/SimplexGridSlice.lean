@@ -56,7 +56,7 @@ def simplexTransfer (f : J → ℝ) (i j : J) (v : ℝ) : J → ℝ :=
 
 private theorem simplexTransfer_sum (f : J → ℝ) (i j : J) (v : ℝ) :
     ∑ k, simplexTransfer f i j v k = ∑ k, f k := by
-  simp only [simplexTransfer,sum_sub_distrib,sum_add_distrib,sum_ite_eq',Finset.mem_univ,if_true,add_sub_cancel_right]
+  simp only [simplexTransfer,sum_sub_distrib,sum_add_distrib,sum_ite_eq',Finset.mem_univ,ite_true,add_sub_cancel_right]
 
 private theorem transfer_limit (f : J → ℝ) (box : ∀ j, f j ∈ Set.Icc 0 1)
     (i j : J) (e : i ≠ j) (hi : i ∈ fractional f) (hj : j ∈ fractional f) :
@@ -74,13 +74,13 @@ private theorem transfer_limit (f : J → ℝ) (box : ∀ j, f j ∈ Set.Icc 0 1
   have newBox (k : J) : simplexTransfer f i j v k ∈ Set.Icc 0 1 := by
     by_cases h : k = i
     · subst k
-      simp only [simplexTransfer,if_true,if_neg e,sub_zero,Set.mem_Icc]
+      simp only [simplexTransfer,ite_true,ite_eq_right e,sub_zero,Set.mem_Icc]
       exact ⟨add_nonneg fi.1.le vpos.le,by linarith only [vupper]⟩
     by_cases h' : k = j
     · subst k
-      simp only [simplexTransfer,if_neg e.symm,if_true,add_zero,Set.mem_Icc]
+      simp only [simplexTransfer,ite_eq_right e.symm,ite_true,add_zero,Set.mem_Icc]
       exact ⟨sub_nonneg.2 vupper',by linarith only [fj.2,vpos.le]⟩
-    simpa only [simplexTransfer,if_neg h,if_neg h',add_zero,sub_zero] using box k
+    simpa only [simplexTransfer,ite_eq_right h,ite_eq_right h',add_zero,sub_zero] using box k
   refine ⟨vpos,newBox,Finset.card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨?_,?_⟩)⟩
   · intro k hk
     by_cases ki : k = i
@@ -89,20 +89,20 @@ private theorem transfer_limit (f : J → ℝ) (box : ∀ j, f j ∈ Set.Icc 0 1
     · exact kj.symm ▸ hj
     have hh := (Finset.mem_filter.1 hk).2
     apply Finset.mem_filter.2
-    exact ⟨Finset.mem_univ k, by simpa only [simplexTransfer,if_neg ki,if_neg kj,add_zero,sub_zero] using hh⟩
+    exact ⟨Finset.mem_univ k, by simpa only [simplexTransfer,ite_eq_right ki,ite_eq_right kj,add_zero,sub_zero] using hh⟩
   · intro eq
     have ih : i ∈ fractional (simplexTransfer f i j v) := eq.symm ▸ hi
     have jh : j ∈ fractional (simplexTransfer f i j v) := eq.symm ▸ hj
     dsimp only [v] at ih jh
     rcases le_total (1-f i) (f j) with h | h
     · have hz : simplexTransfer f i j (min (1-f i) (f j)) i = 1 := by
-        simp only [min_eq_left h,simplexTransfer,if_true,if_neg e,sub_zero]
+        simp only [min_eq_left h,simplexTransfer,ite_true,ite_eq_right e,sub_zero]
         ring
       have hh := (Finset.mem_filter.1 ih).2
       rw [hz] at hh
       exact (lt_irrefl _ hh.2)
     · have hz : simplexTransfer f i j (min (1-f i) (f j)) j = 0 := by
-        simp only [min_eq_right h,simplexTransfer,if_neg e.symm,if_true,add_zero,sub_self]
+        simp only [min_eq_right h,simplexTransfer,ite_eq_right e.symm,ite_true,add_zero,sub_self]
       have hh := (Finset.mem_filter.1 jh).2
       rw [hz] at hh
       exact (lt_irrefl _ hh.1)
@@ -138,15 +138,15 @@ theorem unitSlice_mem_convexHull (n : ℕ) (f : J → ℝ)
         simp only [Pi.add_apply,Pi.smul_apply,smul_eq_mul,x,y,simplexTransfer]
         by_cases li : l = i
         · subst l
-          simp only [if_true,if_neg ji.symm,add_zero,sub_zero]
+          simp only [ite_true,ite_eq_right ji.symm,add_zero,sub_zero]
           field_simp
           ring
         by_cases lj : l = j
         · subst l
-          simp only [if_true,if_neg ji,add_zero,sub_zero]
+          simp only [ite_true,ite_eq_right ji,add_zero,sub_zero]
           field_simp
           ring
-        simp only [if_neg li,if_neg lj,add_zero,sub_zero]
+        simp only [ite_eq_right li,ite_eq_right lj,add_zero,sub_zero]
         rw [← add_mul,csum,one_mul]
       rwa [ex] at mix
     · exact subset_convexHull ℝ _ ⟨fun j ↦ nonfractional_binary f box j (fun hj ↦ h ⟨j,hj⟩),sum⟩

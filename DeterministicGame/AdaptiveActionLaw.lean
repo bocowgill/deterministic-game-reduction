@@ -168,7 +168,7 @@ theorem condExp_turn_given_record (h : G.History) (n : ℕ) (f : G.Turn → ℝ)
   rw [Q.marginal_comp_action hθ σ h n, ← integral_indicator hC]
   let ν := μ.map record
   change (∫ x in B, g x ∂ν) = ∫ y, C.indicator f y ∂(κ ∘ₘ ν)
-  have : IsProbabilityMeasure ν := Measure.isProbabilityMeasure_map hr.aemeasurable
+  have : IsProbabilityMeasure ν := (Measure.isProbabilityMeasure_map_iff hr.aemeasurable).2 inferInstance
   have hi : Integrable (C.indicator f) (κ ∘ₘ ν) := by
     refine Integrable.of_bound (hf.indicator hC).aestronglyMeasurable R (ae_of_all _ fun y ↦ ?_)
     have hR := (norm_nonneg _).trans (bound y)
